@@ -1,0 +1,4581 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>สงบใจ — แอปสวดมนต์ & สมาธิ</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600&family=Noto+Serif+Thai:wght@300;400;600&display=swap" rel="stylesheet">
+
+  <style>
+    /* ============================================================
+       CSS VARIABLES
+    ============================================================ */
+    :root {
+      --color-bg         : #0d0d0f;
+      --color-surface    : #16161a;
+      --color-surface2   : #1e1e24;
+      --color-border     : rgba(201,169,110,0.15);
+      --color-border2    : rgba(255,255,255,0.07);
+      --color-gold-light : #d4aa6e;
+      --color-gold       : #c49a3c;
+      --color-gold-dark  : #a07c28;
+      --color-gold-glow  : rgba(196,154,60,0.18);
+      --color-text       : #f0ede8;
+      --color-text-mid   : #a09880;
+      --color-text-light : #6a6254;
+      --color-off        : #1a1a1f;
+      --font-body        : 'Sarabun', sans-serif;
+      --font-heading     : 'Noto Serif Thai', serif;
+      --radius-card      : 16px;
+      --radius-small     : 10px;
+      --radius-pill      : 40px;
+      --shadow-card      : 0 4px 32px rgba(0,0,0,0.4);
+      --shadow-gold      : 0 4px 20px rgba(196,154,60,0.3);
+      --max-width        : 860px;
+    }
+
+    /* ============================================================
+       RESET & BASE
+    ============================================================ */
+    * { margin:0; padding:0; box-sizing:border-box; }
+
+    body {
+      background  : var(--color-bg);
+      color       : var(--color-text);
+      font-family : var(--font-body);
+      font-weight : 300;
+      min-height  : 100vh;
+      overflow-x  : hidden;
+    }
+
+    /* ============================================================
+       PAGE SYSTEM — ซ่อน/แสดง pages
+    ============================================================ */
+    .page { display: none; }
+    .page.active { display: block; animation: pageIn 0.45s cubic-bezier(0.22,1,0.36,1); }
+
+    @keyframes pageIn {
+      from { opacity: 0; transform: translateY(14px) scale(0.99); }
+      to   { opacity: 1; transform: translateY(0)    scale(1); }
+    }
+
+    /* ============================================================
+       MICRO-INTERACTIONS — ripple, tilt, sparkle
+    ============================================================ */
+    .ripple {
+      position        : absolute;
+      border-radius   : 50%;
+      background      : rgba(255,255,255,0.5);
+      transform       : scale(0);
+      animation       : rippleAnim 0.6s ease-out;
+      pointer-events  : none;
+    }
+
+    @keyframes rippleAnim {
+      to { transform: scale(1); opacity: 0; }
+    }
+
+    .btn-signin, .btn-signup, .btn-hero-primary, .btn-auth,
+    .btn-primary, .btn-play, .btn-youtube, .feature-card,
+    .method-card, .chip, .btn-logout {
+      position : relative;
+      overflow : hidden;
+    }
+
+    .sparkle-pop {
+      position       : fixed;
+      pointer-events  : none;
+      font-size       : 1.1rem;
+      z-index         : 9999;
+      animation       : sparkleFloat 0.9s ease-out forwards;
+    }
+
+    @keyframes sparkleFloat {
+      0%   { opacity: 1; transform: translate(0,0) scale(0.6) rotate(0deg); }
+      100% { opacity: 0; transform: translate(var(--sx,0px), -60px) scale(1.2) rotate(45deg); }
+    }
+
+    /* ============================================================
+       SHARED NAV
+    ============================================================ */
+    nav {
+      position        : fixed;
+      top             : 0; left: 0; right: 0;
+      background      : rgba(13,13,15,0.85);
+      backdrop-filter : blur(20px);
+      border-bottom   : 1px solid var(--color-border);
+      z-index         : 900;
+      padding         : 0 5%;
+    }
+
+    .nav-inner {
+      max-width       : 1200px;
+      margin          : 0 auto;
+      display         : flex;
+      align-items     : center;
+      justify-content : space-between;
+      height          : 64px;
+    }
+
+    .nav-logo {
+      display     : flex;
+      align-items : center;
+      gap         : 10px;
+      cursor      : pointer;
+    }
+
+    .nav-logo-icon {
+      width           : 36px;
+      height          : 36px;
+      background      : linear-gradient(135deg, var(--color-gold), var(--color-gold-dark));
+      border-radius   : 10px;
+      display         : flex;
+      align-items     : center;
+      justify-content : center;
+      font-size       : 1.1rem;
+    }
+
+    .nav-logo-text {
+      font-family : var(--font-heading);
+      font-size   : 1.1rem;
+      font-weight : 600;
+      color       : var(--color-gold-light);
+    }
+
+    .nav-logo-text small {
+      display     : block;
+      font-family : var(--font-body);
+      font-size   : 0.7rem;
+      font-weight : 300;
+      color       : var(--color-text-light);
+    }
+
+    .nav-links {
+      display     : flex;
+      align-items : center;
+      gap         : 2rem;
+    }
+
+    .nav-links a {
+      color           : var(--color-text-mid);
+      text-decoration : none;
+      font-size       : 0.9rem;
+      transition      : color 0.2s;
+    }
+
+    .nav-links a:hover { color: var(--color-gold-light); }
+
+    .nav-auth {
+      display     : flex;
+      align-items : center;
+      gap         : 10px;
+    }
+
+    .btn-signin {
+      padding       : 8px 22px;
+      border-radius : var(--radius-pill);
+      border        : 1.5px solid rgba(196,154,60,0.4);
+      background    : transparent;
+      color         : var(--color-gold-light);
+      font-family   : var(--font-body);
+      font-size     : 0.88rem;
+      cursor        : pointer;
+      transition    : all 0.2s;
+    }
+
+    .btn-signin:hover {
+      background   : rgba(196,154,60,0.08);
+      border-color : var(--color-gold);
+    }
+
+    .btn-signup {
+      padding       : 8px 22px;
+      border-radius : var(--radius-pill);
+      border        : none;
+      background    : linear-gradient(135deg, var(--color-gold), var(--color-gold-dark));
+      color         : #fff;
+      font-family   : var(--font-body);
+      font-size     : 0.88rem;
+      cursor        : pointer;
+      box-shadow    : var(--shadow-gold);
+      transition    : all 0.2s;
+    }
+
+    .btn-signup:hover { transform: translateY(-1px); box-shadow: 0 6px 24px rgba(196,154,60,0.4); }
+
+    /* user nav state */
+    .nav-user {
+      display     : none;
+      align-items : center;
+      gap         : 10px;
+    }
+
+    .nav-user-avatar {
+      width           : 34px;
+      height          : 34px;
+      border-radius   : 50%;
+      background      : linear-gradient(135deg, var(--color-gold), var(--color-gold-dark));
+      display         : flex;
+      align-items     : center;
+      justify-content : center;
+      font-size       : 0.9rem;
+      cursor          : pointer;
+    }
+
+    .nav-user-name {
+      font-size : 0.88rem;
+      color     : var(--color-text-mid);
+    }
+
+    .btn-logout {
+      padding       : 6px 14px;
+      border-radius : var(--radius-pill);
+      border        : 1px solid var(--color-border2);
+      background    : transparent;
+      color         : var(--color-text-light);
+      font-family   : var(--font-body);
+      font-size     : 0.8rem;
+      cursor        : pointer;
+      transition    : all 0.2s;
+    }
+
+    .btn-logout:hover { color: #e05555; border-color: rgba(224,85,85,0.3); }
+
+    /* ============================================================
+       HOMEPAGE — HERO
+    ============================================================ */
+    #page-home {
+      min-height : 100vh;
+    }
+
+    .hero-section {
+      position        : relative;
+      min-height      : 100vh;
+      display         : flex;
+      flex-direction  : column;
+      align-items     : center;
+      justify-content : center;
+      text-align      : center;
+      padding         : 100px 5% 80px;
+      overflow        : hidden;
+    }
+
+    /* background gradient overlay */
+    .hero-section::before {
+      content    : '';
+      position   : absolute;
+      inset      : 0;
+      background :
+        radial-gradient(ellipse 70% 60% at 50% 30%, rgba(196,154,60,0.12), transparent 65%),
+        radial-gradient(ellipse 50% 40% at 20% 80%, rgba(100,80,160,0.08), transparent 60%),
+        radial-gradient(ellipse 60% 50% at 80% 20%, rgba(60,140,100,0.06), transparent 60%);
+      pointer-events : none;
+    }
+
+    /* animated orbs */
+    .hero-orb {
+      position      : absolute;
+      border-radius : 50%;
+      filter        : blur(80px);
+      pointer-events: none;
+      animation     : orb-drift 12s ease-in-out infinite;
+    }
+
+    .hero-orb-1 {
+      width      : 400px; height: 400px;
+      background : rgba(196,154,60,0.07);
+      top: -100px; left: -100px;
+      animation-delay: 0s;
+    }
+
+    .hero-orb-2 {
+      width      : 300px; height: 300px;
+      background : rgba(80,100,200,0.05);
+      bottom: 0; right: -80px;
+      animation-delay: -4s;
+    }
+
+    .hero-orb-3 {
+      width      : 250px; height: 250px;
+      background : rgba(60,160,100,0.05);
+      top: 40%; left: 60%;
+      animation-delay: -8s;
+    }
+
+    @keyframes orb-drift {
+      0%,100% { transform: translate(0,0) scale(1); }
+      33%      { transform: translate(30px,-20px) scale(1.05); }
+      66%      { transform: translate(-20px,30px) scale(0.95); }
+    }
+
+    .hero-lotus {
+      font-size     : 3.5rem;
+      margin-bottom : 24px;
+      animation     : float 5s ease-in-out infinite;
+      position      : relative;
+      z-index       : 1;
+    }
+
+    @keyframes float {
+      0%,100% { transform: translateY(0); }
+      50%      { transform: translateY(-10px); }
+    }
+
+    .hero-eyebrow {
+      font-size      : 0.72rem;
+      font-weight    : 500;
+      letter-spacing : 0.2em;
+      text-transform : uppercase;
+      color          : var(--color-gold);
+      margin-bottom  : 16px;
+      position       : relative;
+      z-index        : 1;
+    }
+
+    .hero-title {
+      font-family   : var(--font-heading);
+      font-size     : clamp(2.2rem, 5vw, 3.5rem);
+      font-weight   : 300;
+      line-height   : 1.3;
+      color         : var(--color-text);
+      margin-bottom : 20px;
+      position      : relative;
+      z-index       : 1;
+    }
+
+    .hero-title span {
+      background              : linear-gradient(135deg, var(--color-gold-light), var(--color-gold));
+      -webkit-background-clip : text;
+      -webkit-text-fill-color : transparent;
+      background-clip         : text;
+    }
+
+    .hero-desc {
+      font-size     : 1rem;
+      color         : var(--color-text-mid);
+      line-height   : 1.8;
+      max-width     : 480px;
+      margin        : 0 auto 36px;
+      position      : relative;
+      z-index       : 1;
+    }
+
+    .hero-actions {
+      display         : flex;
+      gap             : 14px;
+      justify-content : center;
+      flex-wrap       : wrap;
+      position        : relative;
+      z-index         : 1;
+      margin-bottom   : 60px;
+    }
+
+    .btn-hero-primary {
+      padding       : 14px 36px;
+      border-radius : var(--radius-pill);
+      border        : none;
+      background    : linear-gradient(135deg, var(--color-gold-light), var(--color-gold));
+      color         : #0d0d0f;
+      font-family   : var(--font-heading);
+      font-size     : 1rem;
+      font-weight   : 600;
+      cursor        : pointer;
+      box-shadow    : var(--shadow-gold);
+      transition    : all 0.25s;
+    }
+
+    .btn-hero-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 32px rgba(196,154,60,0.45); }
+
+    .btn-hero-outline {
+      padding       : 14px 36px;
+      border-radius : var(--radius-pill);
+      border        : 1.5px solid rgba(196,154,60,0.3);
+      background    : transparent;
+      color         : var(--color-gold-light);
+      font-family   : var(--font-body);
+      font-size     : 0.95rem;
+      cursor        : pointer;
+      transition    : all 0.25s;
+    }
+
+    .btn-hero-outline:hover { background: rgba(196,154,60,0.07); border-color: var(--color-gold); }
+
+    /* hero stats strip */
+    .hero-stats {
+      display         : flex;
+      gap             : 40px;
+      justify-content : center;
+      flex-wrap       : wrap;
+      position        : relative;
+      z-index         : 1;
+      padding         : 28px 40px;
+      background      : rgba(255,255,255,0.03);
+      border          : 1px solid var(--color-border2);
+      border-radius   : 20px;
+      backdrop-filter : blur(10px);
+    }
+
+    .hero-stat { text-align: center; }
+
+    .hero-stat-num {
+      font-family : var(--font-heading);
+      font-size   : 1.8rem;
+      font-weight : 300;
+      color       : var(--color-gold-light);
+    }
+
+    .hero-stat-label {
+      font-size  : 0.75rem;
+      color      : var(--color-text-light);
+      margin-top : 4px;
+    }
+
+    .hero-stat-divider {
+      width      : 1px;
+      background : var(--color-border2);
+      align-self : stretch;
+    }
+
+    /* ============================================================
+       HOMEPAGE — FEATURES SECTION
+    ============================================================ */
+    .features-section {
+      padding    : 80px 5%;
+      max-width  : 1200px;
+      margin     : 0 auto;
+    }
+
+    .section-label {
+      font-size      : 0.72rem;
+      font-weight    : 500;
+      letter-spacing : 0.2em;
+      text-transform : uppercase;
+      color          : var(--color-gold);
+      text-align     : center;
+      margin-bottom  : 14px;
+    }
+
+    .section-heading {
+      font-family   : var(--font-heading);
+      font-size     : clamp(1.6rem, 3vw, 2.2rem);
+      font-weight   : 300;
+      text-align    : center;
+      color         : var(--color-text);
+      margin-bottom : 50px;
+    }
+
+    .features-grid {
+      display               : grid;
+      grid-template-columns : repeat(auto-fit, minmax(220px, 1fr));
+      gap                   : 20px;
+    }
+
+    .feature-card {
+      background    : var(--color-surface);
+      border        : 1px solid var(--color-border2);
+      border-radius : var(--radius-card);
+      padding       : 28px 24px;
+      transition    : all 0.25s;
+      cursor        : pointer;
+    }
+
+    .feature-card:hover {
+      border-color : var(--color-border);
+      transform    : translateY(-3px);
+      box-shadow   : var(--shadow-card);
+    }
+
+    .feature-icon {
+      font-size     : 2rem;
+      margin-bottom : 14px;
+    }
+
+    .feature-title {
+      font-family   : var(--font-heading);
+      font-size     : 1rem;
+      color         : var(--color-text);
+      margin-bottom : 8px;
+    }
+
+    .feature-desc {
+      font-size   : 0.82rem;
+      color       : var(--color-text-mid);
+      line-height : 1.7;
+    }
+
+    /* ============================================================
+       HOMEPAGE — FOOTER
+    ============================================================ */
+    .home-footer {
+      border-top  : 1px solid var(--color-border2);
+      padding     : 32px 5%;
+      text-align  : center;
+      font-size   : 0.75rem;
+      color       : var(--color-text-light);
+    }
+
+    /* ============================================================
+       AUTH PAGES (Sign In / Sign Up)
+    ============================================================ */
+    #page-signin, #page-signup {
+      min-height      : 100vh;
+      display         : none;
+      align-items     : center;
+      justify-content : center;
+      padding         : 80px 20px;
+      position        : relative;
+    }
+
+    #page-signin.active, #page-signup.active {
+      display : flex;
+    }
+
+    .auth-bg {
+      position       : fixed;
+      inset          : 0;
+      pointer-events : none;
+      background     :
+        radial-gradient(ellipse 60% 50% at 30% 50%, rgba(196,154,60,0.08), transparent 70%),
+        radial-gradient(ellipse 50% 40% at 70% 50%, rgba(80,60,160,0.06), transparent 70%);
+    }
+
+    .auth-card {
+      background      : var(--color-surface);
+      border          : 1px solid var(--color-border);
+      border-radius   : 24px;
+      padding         : 44px 40px;
+      width           : 100%;
+      max-width       : 420px;
+      box-shadow      : 0 24px 80px rgba(0,0,0,0.5);
+      position        : relative;
+      z-index         : 1;
+    }
+
+    .auth-logo {
+      text-align    : center;
+      margin-bottom : 32px;
+    }
+
+    .auth-logo-icon {
+      width           : 52px;
+      height          : 52px;
+      background      : linear-gradient(135deg, var(--color-gold), var(--color-gold-dark));
+      border-radius   : 14px;
+      display         : inline-flex;
+      align-items     : center;
+      justify-content : center;
+      font-size       : 1.5rem;
+      margin-bottom   : 12px;
+    }
+
+    .auth-title {
+      font-family   : var(--font-heading);
+      font-size     : 1.5rem;
+      font-weight   : 400;
+      color         : var(--color-text);
+      margin-bottom : 6px;
+    }
+
+    .auth-subtitle {
+      font-size : 0.85rem;
+      color     : var(--color-text-mid);
+    }
+
+    .auth-form { margin-top: 28px; }
+
+    .form-group {
+      margin-bottom : 18px;
+    }
+
+    .form-label {
+      display       : block;
+      font-size     : 0.82rem;
+      color         : var(--color-text-mid);
+      margin-bottom : 7px;
+    }
+
+    .form-input {
+      width         : 100%;
+      padding       : 12px 16px;
+      background    : var(--color-off);
+      border        : 1.5px solid var(--color-border2);
+      border-radius : var(--radius-small);
+      color         : var(--color-text);
+      font-family   : var(--font-body);
+      font-size     : 0.92rem;
+      outline       : none;
+      transition    : border-color 0.2s;
+    }
+
+    .form-input::placeholder { color: var(--color-text-light); }
+
+    .form-input:focus {
+      border-color : rgba(196,154,60,0.5);
+      box-shadow   : 0 0 0 3px rgba(196,154,60,0.08);
+    }
+
+    .form-input.valid {
+      border-color : rgba(90,180,110,0.55);
+    }
+
+    .form-input.invalid {
+      border-color : rgba(220,90,90,0.55);
+    }
+
+    .form-input-wrap { position: relative; }
+
+    .form-input-wrap .form-input.has-toggle { padding-right: 44px; }
+
+    .pw-toggle-btn {
+      position      : absolute;
+      right         : 4px;
+      top           : 50%;
+      transform     : translateY(-50%);
+      background    : none;
+      border        : none;
+      cursor        : pointer;
+      color         : var(--color-text-light);
+      font-size     : 1rem;
+      padding       : 8px 10px;
+      line-height   : 1;
+      transition    : color 0.2s;
+    }
+
+    .pw-toggle-btn:hover { color: var(--color-gold-light); }
+
+    .input-status-icon {
+      position      : absolute;
+      right         : 14px;
+      top           : 50%;
+      transform     : translateY(-50%);
+      font-size     : 0.9rem;
+      opacity       : 0;
+      transition    : opacity 0.2s;
+      pointer-events: none;
+    }
+
+    .input-status-icon.show { opacity: 1; }
+
+    .field-hint {
+      font-size     : 0.74rem;
+      margin-top    : 6px;
+      min-height    : 14px;
+      transition    : color 0.2s;
+    }
+
+    .field-hint.ok   { color: #6fbf8e; }
+    .field-hint.warn { color: #e07070; }
+
+    /* password strength meter */
+    .pw-strength {
+      margin-top : 8px;
+    }
+
+    .pw-strength-bar-track {
+      height        : 5px;
+      border-radius : 3px;
+      background    : rgba(255,255,255,0.08);
+      overflow      : hidden;
+    }
+
+    .pw-strength-bar-fill {
+      height        : 100%;
+      width         : 0%;
+      border-radius : 3px;
+      transition    : width 0.3s ease, background 0.3s ease;
+      background    : #e07070;
+    }
+
+    .pw-strength-label {
+      font-size     : 0.74rem;
+      margin-top    : 6px;
+      color         : var(--color-text-light);
+    }
+
+    .pw-strength-checklist {
+      list-style : none;
+      margin-top : 8px;
+      display    : flex;
+      flex-wrap  : wrap;
+      gap        : 6px 14px;
+    }
+
+    .pw-strength-checklist li {
+      font-size : 0.72rem;
+      color     : var(--color-text-light);
+      transition: color 0.2s;
+    }
+
+    .pw-strength-checklist li.met { color: #6fbf8e; }
+    .pw-strength-checklist li.met::before { content: '✓ '; }
+    .pw-strength-checklist li:not(.met)::before { content: '· '; }
+
+    .form-row {
+      display         : flex;
+      justify-content : space-between;
+      align-items     : center;
+      margin-bottom   : 22px;
+    }
+
+    .form-check {
+      display     : flex;
+      align-items : center;
+      gap         : 7px;
+      font-size   : 0.82rem;
+      color       : var(--color-text-mid);
+      cursor      : pointer;
+    }
+
+    .form-link {
+      font-size       : 0.82rem;
+      color           : var(--color-gold-light);
+      text-decoration : none;
+      cursor          : pointer;
+      background      : none;
+      border          : none;
+      font-family     : var(--font-body);
+    }
+
+    .form-link:hover { color: var(--color-gold); text-decoration: underline; }
+
+    .btn-auth {
+      width         : 100%;
+      padding       : 13px;
+      border-radius : var(--radius-pill);
+      border        : none;
+      background    : linear-gradient(135deg, var(--color-gold-light), var(--color-gold));
+      color         : #0d0d0f;
+      font-family   : var(--font-heading);
+      font-size     : 1rem;
+      font-weight   : 600;
+      cursor        : pointer;
+      box-shadow    : var(--shadow-gold);
+      transition    : all 0.2s;
+      margin-bottom : 20px;
+    }
+
+    .btn-auth:hover { transform: translateY(-1px); box-shadow: 0 6px 28px rgba(196,154,60,0.4); }
+
+    .auth-divider {
+      text-align    : center;
+      font-size     : 0.78rem;
+      color         : var(--color-text-light);
+      margin-bottom : 14px;
+      position      : relative;
+    }
+
+    .auth-divider::before, .auth-divider::after {
+      content    : '';
+      position   : absolute;
+      top        : 50%;
+      width      : 38%;
+      height     : 1px;
+      background : var(--color-border2);
+    }
+
+    .auth-divider::before { left: 0; }
+    .auth-divider::after  { right: 0; }
+
+    .auth-switch {
+      text-align : center;
+      font-size  : 0.84rem;
+      color      : var(--color-text-mid);
+      margin-top : 16px;
+    }
+
+    .auth-error {
+      background    : rgba(220,60,60,0.1);
+      border        : 1px solid rgba(220,60,60,0.25);
+      border-radius : var(--radius-small);
+      padding       : 10px 14px;
+      font-size     : 0.82rem;
+      color         : #e07070;
+      margin-bottom : 16px;
+      display       : none;
+    }
+
+    /* ============================================================
+       APP PAGE
+    ============================================================ */
+    #page-app {
+      padding-top : 64px;
+    }
+
+    /* ============================================================
+       APP NAV (inner)
+    ============================================================ */
+    .app-nav {
+      position        : sticky;
+      top             : 64px;
+      background      : rgba(13,13,15,0.9);
+      backdrop-filter : blur(18px);
+      border-bottom   : 1px solid var(--color-border);
+      z-index         : 100;
+      padding         : 0 5%;
+    }
+
+    .app-nav-inner {
+      max-width       : var(--max-width);
+      margin          : 0 auto;
+      display         : flex;
+      align-items     : center;
+      justify-content : space-between;
+      height          : 52px;
+    }
+
+    .app-nav-links {
+      display : flex;
+      gap     : 1.6rem;
+    }
+
+    .app-nav-links a {
+      color           : var(--color-text-mid);
+      text-decoration : none;
+      font-size       : 0.88rem;
+      transition      : color 0.2s;
+    }
+
+    .app-nav-links a:hover,
+    .app-nav-links a.active { color: var(--color-gold-light); }
+
+    /* ============================================================
+       PAGE WRAPPER (app)
+    ============================================================ */
+    .page-wrapper {
+      max-width : var(--max-width);
+      margin    : 0 auto;
+      padding   : 36px 5% 80px;
+      position  : relative;
+    }
+
+    /* ============================================================
+       HERO (app)
+    ============================================================ */
+    #hero {
+      text-align  : center;
+      padding     : 40px 0 32px;
+    }
+
+    #hero .hero-lotus-app {
+      display       : block;
+      font-size     : 2.8rem;
+      margin-bottom : 16px;
+      animation     : float 4s ease-in-out infinite;
+    }
+
+    #hero h1 {
+      font-family   : var(--font-heading);
+      font-size     : 2rem;
+      font-weight   : 300;
+      color         : var(--color-text);
+      margin-bottom : 10px;
+    }
+
+    #hero .hero-desc-app {
+      color      : var(--color-text-mid);
+      font-size  : 0.92rem;
+      line-height: 1.75;
+      max-width  : 420px;
+      margin     : 0 auto 22px;
+    }
+
+    #hero .hero-badge {
+      display       : inline-flex;
+      align-items   : center;
+      gap           : 8px;
+      background    : rgba(196,154,60,0.08);
+      border        : 1px solid var(--color-border);
+      border-radius : var(--radius-pill);
+      padding       : 7px 18px;
+      font-size     : 0.84rem;
+      color         : var(--color-text-mid);
+    }
+
+    #hero .hero-badge b { color: var(--color-gold-light); }
+
+    /* ============================================================
+       TAB BAR
+    ============================================================ */
+    .tab-bar {
+      display       : flex;
+      gap           : 3px;
+      margin-bottom : 28px;
+      background    : var(--color-surface);
+      border        : 1px solid var(--color-border2);
+      border-radius : var(--radius-pill);
+      padding       : 4px;
+      width         : fit-content;
+    }
+
+    .tab-bar button {
+      padding       : 8px 18px;
+      border        : none;
+      background    : none;
+      font-family   : var(--font-body);
+      font-size     : 0.85rem;
+      color         : var(--color-text-light);
+      cursor        : pointer;
+      border-radius : var(--radius-pill);
+      transition    : all 0.2s;
+    }
+
+    .tab-bar button.active {
+      background : var(--color-surface2);
+      color      : var(--color-text);
+      box-shadow : 0 1px 8px rgba(0,0,0,0.3);
+    }
+
+    /* ============================================================
+       TAB PANES
+    ============================================================ */
+    .tab-pane { display: none; }
+
+    .tab-pane.active {
+      display   : block;
+      animation : anim-fade-up 0.3s ease;
+    }
+
+    @keyframes anim-fade-up {
+      from { opacity:0; transform:translateY(8px); }
+      to   { opacity:1; transform:translateY(0); }
+    }
+
+    .section-eyebrow {
+      font-size      : 0.7rem;
+      font-weight    : 500;
+      letter-spacing : 0.16em;
+      text-transform : uppercase;
+      color          : var(--color-gold);
+      margin-bottom  : 5px;
+    }
+
+    .section-title {
+      font-family   : var(--font-heading);
+      font-size     : 1.45rem;
+      font-weight   : 400;
+      color         : var(--color-text);
+      margin-bottom : 22px;
+    }
+
+    /* ============================================================
+       COMPONENTS
+    ============================================================ */
+
+    /* Chip */
+    .chip {
+      padding       : 6px 14px;
+      border-radius : var(--radius-pill);
+      border        : 1px solid var(--color-border2);
+      background    : none;
+      font-family   : var(--font-body);
+      font-size     : 0.8rem;
+      color         : var(--color-text-mid);
+      cursor        : pointer;
+      transition    : all 0.2s;
+    }
+
+    .chip:hover, .chip.active {
+      background   : var(--color-gold-glow);
+      border-color : rgba(196,154,60,0.4);
+      color        : var(--color-gold-light);
+    }
+
+    .chip-row {
+      display       : flex;
+      gap           : 7px;
+      flex-wrap     : wrap;
+      margin-bottom : 20px;
+    }
+
+    /* ============================================================
+       SEARCH BOX — ค้นหาบทสวดมนต์
+    ============================================================ */
+    .search-box {
+      position      : relative;
+      margin-bottom : 16px;
+    }
+
+    .search-box input {
+      width         : 100%;
+      padding       : 11px 16px 11px 40px;
+      border-radius : var(--radius-pill);
+      border        : 1px solid var(--color-border2);
+      background    : var(--color-surface);
+      color         : var(--color-text);
+      font-family   : var(--font-body);
+      font-size     : 0.86rem;
+      outline       : none;
+      transition    : border-color 0.2s;
+    }
+
+    .search-box input::placeholder { color: var(--color-text-light); }
+    .search-box input:focus { border-color: var(--color-gold); }
+
+    .search-box .search-icon {
+      position  : absolute;
+      left      : 16px;
+      top       : 50%;
+      transform : translateY(-50%);
+      font-size : 0.85rem;
+      color     : var(--color-text-light);
+      pointer-events: none;
+    }
+
+    .search-empty {
+      text-align : center;
+      padding    : 30px 0;
+      font-size  : 0.84rem;
+      color      : var(--color-text-light);
+      display    : none;
+    }
+
+    /* ============================================================
+       FAVORITE BUTTON — ปุ่มรายการโปรด
+    ============================================================ */
+    .btn-fav {
+      width           : 28px; height: 28px;
+      border-radius   : 50%;
+      border          : 1px solid var(--color-border2);
+      background      : none;
+      cursor          : pointer;
+      display         : flex;
+      align-items     : center;
+      justify-content : center;
+      font-size       : 0.78rem;
+      color           : var(--color-text-light);
+      transition      : all 0.2s;
+    }
+
+    .btn-fav:hover      { border-color: var(--color-gold); color: var(--color-gold-light); }
+    .btn-fav.active     { color: var(--color-gold); border-color: rgba(196,154,60,0.4); background: var(--color-gold-glow); }
+
+    /* ============================================================
+       DAILY QUOTE — คำคมธรรมะประจำวัน
+    ============================================================ */
+    .quote-box {
+      margin-top    : 16px;
+      padding       : 14px 20px;
+      background    : var(--color-surface);
+      border        : 1px solid var(--color-border);
+      border-radius : var(--radius-small);
+      font-family   : var(--font-heading);
+      font-size     : 0.9rem;
+      color         : var(--color-gold-light);
+      line-height   : 1.7;
+      text-align    : center;
+    }
+
+    .quote-box .quote-author {
+      display     : block;
+      margin-top  : 6px;
+      font-family : var(--font-body);
+      font-size   : 0.72rem;
+      color       : var(--color-text-light);
+    }
+
+    /* ============================================================
+       MEDITATION MINI STATS
+    ============================================================ */
+    .med-stats-row {
+      display        : grid;
+      grid-template-columns : repeat(3, 1fr);
+      gap            : 10px;
+      margin-bottom  : 20px;
+    }
+
+    .med-stat-box {
+      background    : var(--color-surface);
+      border        : 1px solid var(--color-border2);
+      border-radius : var(--radius-small);
+      padding       : 12px 8px;
+      text-align    : center;
+    }
+
+    .med-stat-number {
+      font-family : var(--font-heading);
+      font-size   : 1.3rem;
+      color       : var(--color-gold-light);
+    }
+
+    .med-stat-label {
+      font-size : 0.68rem;
+      color     : var(--color-text-light);
+      margin-top: 2px;
+    }
+
+    /* Tag */
+    .tag {
+      display       : inline-block;
+      padding       : 2px 9px;
+      background    : rgba(255,255,255,0.06);
+      border-radius : 20px;
+      font-size     : 0.7rem;
+      color         : var(--color-text-mid);
+    }
+
+    .tag.gold {
+      background : var(--color-gold-glow);
+      color      : var(--color-gold-light);
+    }
+
+    /* Primary Button */
+    .btn-primary {
+      padding       : 10px 26px;
+      border-radius : var(--radius-pill);
+      border        : none;
+      background    : linear-gradient(135deg, var(--color-gold-light), var(--color-gold));
+      color         : #0d0d0f;
+      font-family   : var(--font-body);
+      font-size     : 0.88rem;
+      font-weight   : 600;
+      cursor        : pointer;
+      box-shadow    : var(--shadow-gold);
+      transition    : all 0.2s;
+    }
+
+    .btn-primary:hover { transform: translateY(-1px); }
+
+    /* Outline Button */
+    .btn-outline {
+      padding       : 10px 26px;
+      border-radius : var(--radius-pill);
+      border        : 1px solid var(--color-border2);
+      background    : transparent;
+      color         : var(--color-text-mid);
+      font-family   : var(--font-body);
+      font-size     : 0.88rem;
+      cursor        : pointer;
+      transition    : all 0.2s;
+    }
+
+    .btn-outline:hover { border-color: var(--color-gold); color: var(--color-gold-light); }
+
+    /* ============================================================
+       CHANT ITEMS
+    ============================================================ */
+    .chant-item {
+      border        : 1px solid var(--color-border2);
+      border-radius : var(--radius-card);
+      background    : var(--color-surface);
+      margin-bottom : 10px;
+      box-shadow    : var(--shadow-card);
+      overflow      : hidden;
+      transition    : border-color 0.2s;
+    }
+
+    .chant-item:hover { border-color: var(--color-border); }
+
+    .chant-head {
+      display     : flex;
+      align-items : center;
+      gap         : 14px;
+      padding     : 16px 18px;
+    }
+
+    .chant-icon {
+      width           : 44px;
+      height          : 44px;
+      border-radius   : 10px;
+      background      : rgba(196,154,60,0.1);
+      border          : 1px solid rgba(196,154,60,0.15);
+      display         : flex;
+      align-items     : center;
+      justify-content : center;
+      font-size       : 1.4rem;
+      flex-shrink     : 0;
+    }
+
+    .chant-info { flex: 1; min-width: 0; }
+
+    .chant-name {
+      font-family   : var(--font-heading);
+      font-size     : 0.93rem;
+      color         : var(--color-text);
+      margin-bottom : 3px;
+    }
+
+    .chant-sub { font-size: 0.76rem; color: var(--color-text-mid); line-height: 1.5; }
+
+    .chant-right {
+      display        : flex;
+      flex-direction : column;
+      align-items    : flex-end;
+      gap            : 5px;
+      flex-shrink    : 0;
+    }
+
+    .chant-duration { font-size: 0.75rem; color: var(--color-text-light); }
+
+    .chant-actions { display: flex; gap: 7px; align-items: center; }
+
+    .btn-expand {
+      width           : 28px; height: 28px;
+      border-radius   : 50%;
+      border          : 1px solid var(--color-border2);
+      background      : none;
+      cursor          : pointer;
+      display         : flex;
+      align-items     : center;
+      justify-content : center;
+      font-size       : 0.7rem;
+      color           : var(--color-text-light);
+      transition      : all 0.2s;
+    }
+
+    .btn-expand:hover { border-color: var(--color-gold); color: var(--color-gold-light); }
+    .btn-expand.open  { transform: rotate(180deg); }
+
+    .btn-play {
+      width           : 34px; height: 34px;
+      border-radius   : 50%;
+      border          : 1.5px solid var(--color-border2);
+      background      : none;
+      cursor          : pointer;
+      display         : flex;
+      align-items     : center;
+      justify-content : center;
+      font-size       : 0.78rem;
+      color           : var(--color-text-mid);
+      transition      : all 0.2s;
+      flex-shrink     : 0;
+    }
+
+    .btn-play:hover {
+      background   : linear-gradient(135deg, var(--color-gold-light), var(--color-gold));
+      border-color : var(--color-gold);
+      color        : #0d0d0f;
+    }
+
+    /* ============================================================
+       LYRICS PANEL
+    ============================================================ */
+    .lyrics-panel {
+      max-height : 0;
+      overflow   : hidden;
+      transition : max-height 0.4s ease;
+    }
+
+    .lyrics-panel.open { max-height: 3000px; }
+
+    .lyrics-body {
+      border-top : 1px solid var(--color-border2);
+      padding    : 20px 20px 22px;
+      background : var(--color-off);
+    }
+
+    .lyrics-section { margin-bottom: 18px; }
+    .lyrics-section:last-of-type { margin-bottom: 0; }
+
+    .lyrics-section-title {
+      font-size      : 0.67rem;
+      font-weight    : 500;
+      letter-spacing : 0.14em;
+      text-transform : uppercase;
+      color          : var(--color-gold);
+      margin-bottom  : 10px;
+    }
+
+    .lyrics-line {
+      margin-bottom  : 11px;
+      padding-bottom : 11px;
+      border-bottom  : 1px solid var(--color-border2);
+    }
+
+    .lyrics-line:last-child { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
+
+    .lyrics-pali {
+      font-family   : var(--font-heading);
+      font-size     : 0.92rem;
+      color         : var(--color-text);
+      line-height   : 1.75;
+      margin-bottom : 3px;
+    }
+
+    .lyrics-meaning {
+      font-size   : 0.76rem;
+      color       : var(--color-text-mid);
+      line-height : 1.65;
+      font-style  : italic;
+    }
+
+    .btn-youtube {
+      display       : inline-flex;
+      align-items   : center;
+      gap           : 6px;
+      margin-top    : 16px;
+      padding       : 8px 18px;
+      background    : linear-gradient(135deg, var(--color-gold-light), var(--color-gold));
+      color         : #0d0d0f;
+      border        : none;
+      border-radius : var(--radius-pill);
+      cursor        : pointer;
+      font-family   : var(--font-body);
+      font-size     : 0.8rem;
+      font-weight   : 600;
+      transition    : all 0.2s;
+    }
+
+    .btn-youtube:hover { transform: translateY(-1px); }
+
+    .chant-hint {
+      margin-top    : 12px;
+      padding       : 12px 16px;
+      background    : var(--color-surface);
+      border-radius : var(--radius-small);
+      border        : 1px solid var(--color-border2);
+      font-size     : 0.75rem;
+      color         : var(--color-text-light);
+      text-align    : center;
+      line-height   : 1.7;
+    }
+
+    /* ============================================================
+       MEDITATION TIMER
+    ============================================================ */
+    .timer-card {
+      background    : var(--color-surface);
+      border        : 1px solid var(--color-border2);
+      border-radius : var(--radius-card);
+      padding       : 36px 24px 28px;
+      text-align    : center;
+      box-shadow    : var(--shadow-card);
+      margin-bottom : 18px;
+    }
+
+    .timer-ring-wrap {
+      position      : relative;
+      display       : inline-block;
+      margin-bottom : 6px;
+    }
+
+    .timer-ring-svg {
+      width     : 170px; height: 170px;
+      transform : rotate(-90deg);
+    }
+
+    .timer-ring-bg {
+      fill: none; stroke: rgba(255,255,255,0.06); stroke-width: 6;
+    }
+
+    .timer-ring-progress {
+      fill             : none;
+      stroke           : var(--color-gold-light);
+      stroke-width     : 6;
+      stroke-linecap   : round;
+      stroke-dasharray : 471;
+      stroke-dashoffset: 471;
+      transition       : stroke-dashoffset 0.5s linear;
+    }
+
+    .timer-ring-label {
+      position        : absolute;
+      inset           : 0;
+      display         : flex;
+      flex-direction  : column;
+      align-items     : center;
+      justify-content : center;
+    }
+
+    .timer-display {
+      font-family : var(--font-heading);
+      font-size   : 1.9rem;
+      font-weight : 300;
+      color       : var(--color-text);
+    }
+
+    .timer-status { font-size: 0.7rem; color: var(--color-text-light); margin-top: 3px; }
+
+    .timer-duration-row {
+      display         : flex;
+      gap             : 7px;
+      justify-content : center;
+      flex-wrap       : wrap;
+      margin          : 18px 0 22px;
+    }
+
+    .timer-controls {
+      display         : flex;
+      gap             : 10px;
+      justify-content : center;
+    }
+
+    .breath-box {
+      background    : var(--color-off);
+      border        : 1px solid var(--color-border2);
+      border-radius : var(--radius-small);
+      padding       : 20px;
+      text-align    : center;
+      margin-top    : 16px;
+    }
+
+    .breath-text { font-size: 0.82rem; color: var(--color-text-mid); margin-bottom: 14px; }
+
+    .breath-ball {
+      width         : 54px; height: 54px;
+      border-radius : 50%;
+      background    : radial-gradient(circle, rgba(196,154,60,0.4), rgba(196,154,60,0.05));
+      border        : 1.5px solid rgba(196,154,60,0.4);
+      margin        : 0 auto;
+      animation     : anim-breathe 8s ease-in-out infinite;
+    }
+
+    .breath-label { font-size: 0.7rem; color: var(--color-text-light); margin-top: 10px; }
+
+    @keyframes anim-breathe {
+      0%,100% { transform: scale(0.8); opacity: 0.6; }
+      50%      { transform: scale(1.5); opacity: 1; }
+    }
+
+    .method-grid {
+      display               : grid;
+      grid-template-columns : repeat(3, 1fr);
+      gap                   : 14px;
+      margin-top            : 20px;
+    }
+
+    .method-card {
+      background    : var(--color-surface);
+      border        : 1px solid var(--color-border2);
+      border-radius : var(--radius-small);
+      padding       : 18px;
+      box-shadow    : var(--shadow-card);
+      cursor        : pointer;
+      transition    : all 0.2s;
+    }
+
+    .method-card:hover { transform: translateY(-2px); border-color: var(--color-border); }
+
+    .method-icon  { font-size: 1.6rem; margin-bottom: 9px; }
+
+    .method-title {
+      font-family   : var(--font-heading);
+      font-size     : 0.9rem;
+      color         : var(--color-text);
+      margin-bottom : 5px;
+    }
+
+    .method-desc { font-size: 0.76rem; color: var(--color-text-mid); line-height: 1.6; }
+
+    /* ============================================================
+       MERIT
+    ============================================================ */
+    .merit-stats-grid {
+      display               : grid;
+      grid-template-columns : 1fr 1fr;
+      gap                   : 12px;
+      margin-bottom         : 22px;
+    }
+
+    .merit-stat-box {
+      background    : var(--color-surface);
+      border        : 1px solid var(--color-border2);
+      border-radius : var(--radius-small);
+      padding       : 18px;
+      text-align    : center;
+      box-shadow    : var(--shadow-card);
+    }
+
+    .merit-stat-number {
+      font-family : var(--font-heading);
+      font-size   : 2rem;
+      font-weight : 300;
+      color       : var(--color-gold-light);
+      line-height : 1;
+    }
+
+    .merit-stat-label { font-size: 0.75rem; color: var(--color-text-light); margin-top: 5px; }
+
+    .merit-log-item {
+      display       : flex;
+      align-items   : center;
+      gap           : 12px;
+      padding       : 13px 0;
+      border-bottom : 1px solid var(--color-border2);
+    }
+
+    .merit-log-dot {
+      width         : 7px; height: 7px;
+      border-radius : 50%;
+      background    : var(--color-gold-light);
+      flex-shrink   : 0;
+    }
+
+    .merit-log-info   { flex: 1; }
+    .merit-log-title  { font-size: 0.86rem; color: var(--color-text); }
+    .merit-log-date   { font-size: 0.72rem; color: var(--color-text-light); margin-top: 2px; }
+    .merit-log-points { font-size: 0.8rem; color: var(--color-gold-light); font-weight: 500; }
+
+    .btn-add-merit {
+      width         : 100%;
+      margin-top    : 14px;
+      padding       : 13px;
+      border        : 1.5px dashed rgba(196,154,60,0.3);
+      border-radius : var(--radius-small);
+      background    : none;
+      cursor        : pointer;
+      font-family   : var(--font-body);
+      font-size     : 0.86rem;
+      color         : var(--color-text-light);
+      transition    : all 0.2s;
+    }
+
+    .btn-add-merit:hover {
+      border-color : rgba(196,154,60,0.6);
+      color        : var(--color-gold-light);
+      background   : var(--color-gold-glow);
+    }
+
+    .btn-reset-merit {
+      width         : 100%;
+      margin-top    : 8px;
+      padding       : 11px;
+      border        : 1.5px solid rgba(200,80,80,0.2);
+      border-radius : var(--radius-small);
+      background    : none;
+      cursor        : pointer;
+      font-family   : var(--font-body);
+      font-size     : 0.84rem;
+      color         : #b05050;
+      transition    : all 0.2s;
+    }
+
+    .btn-reset-merit:hover { border-color: #c05050; background: rgba(200,80,80,0.05); }
+
+    /* ============================================================
+       SCHEDULE
+    ============================================================ */
+    .streak-row { display: flex; gap: 7px; flex-wrap: wrap; margin-top: 8px; margin-bottom: 24px; }
+
+    .streak-day {
+      width           : 34px; height: 34px;
+      border-radius   : 7px;
+      display         : flex;
+      align-items     : center;
+      justify-content : center;
+      font-size       : 0.67rem;
+      color           : var(--color-text-light);
+      background      : var(--color-surface);
+      border          : 1px solid var(--color-border2);
+      text-align      : center;
+      line-height     : 1.3;
+    }
+
+    .streak-day.done {
+      background   : rgba(196,154,60,0.12);
+      border-color : rgba(196,154,60,0.25);
+      color        : var(--color-gold-light);
+    }
+
+    .streak-day.today {
+      background   : linear-gradient(135deg, var(--color-gold-light), var(--color-gold));
+      color        : #0d0d0f;
+      border-color : var(--color-gold);
+      font-weight  : 600;
+    }
+
+    .schedule-card {
+      background    : var(--color-surface);
+      border        : 1px solid var(--color-border2);
+      border-radius : var(--radius-small);
+      padding       : 18px;
+      margin-bottom : 12px;
+      box-shadow    : var(--shadow-card);
+    }
+
+    .schedule-header {
+      display         : flex;
+      align-items     : center;
+      justify-content : space-between;
+      margin-bottom   : 12px;
+    }
+
+    .schedule-name { font-family: var(--font-heading); font-size: 0.92rem; color: var(--color-text); }
+
+    .schedule-badge {
+      font-size     : 0.7rem;
+      color         : var(--color-text-light);
+      background    : rgba(255,255,255,0.05);
+      padding       : 3px 9px;
+      border-radius : 20px;
+    }
+
+    .session-row {
+      display     : flex;
+      align-items : center;
+      gap         : 10px;
+      padding     : 9px 0;
+      border-top  : 1px solid var(--color-border2);
+    }
+
+    .session-time { font-size: 0.74rem; color: var(--color-text-light); width: 50px; flex-shrink: 0; }
+    .session-name { font-size: 0.78rem; color: var(--color-text-mid); width: 110px; flex-shrink: 0; }
+
+    .session-bar {
+      flex          : 1;
+      height        : 5px;
+      background    : rgba(255,255,255,0.05);
+      border-radius : 3px;
+      overflow      : hidden;
+    }
+
+    .session-fill {
+      height        : 100%;
+      border-radius : 3px;
+      background    : linear-gradient(90deg, var(--color-gold), var(--color-gold-light));
+    }
+
+    /* ============================================================
+       REVIEWS
+    ============================================================ */
+    .review-summary {
+      display       : flex;
+      align-items   : center;
+      gap           : 22px;
+      background    : var(--color-surface);
+      border        : 1px solid var(--color-border2);
+      border-radius : var(--radius-small);
+      padding       : 20px;
+      box-shadow    : var(--shadow-card);
+      margin-bottom : 22px;
+    }
+
+    .review-summary-score {
+      text-align  : center;
+      flex-shrink : 0;
+    }
+
+    .review-summary-number {
+      font-family : var(--font-heading);
+      font-size   : 2.4rem;
+      font-weight : 300;
+      color       : var(--color-gold-light);
+      line-height : 1;
+    }
+
+    .review-summary-stars { font-size: 0.9rem; margin-top: 4px; letter-spacing: 2px; }
+    .review-summary-count { font-size: 0.72rem; color: var(--color-text-light); margin-top: 4px; }
+
+    .review-summary-bars { flex: 1; display: flex; flex-direction: column; gap: 5px; }
+
+    .review-bar-row {
+      display     : flex;
+      align-items : center;
+      gap         : 8px;
+      font-size   : 0.72rem;
+      color       : var(--color-text-light);
+    }
+
+    .review-bar-row span:first-child { width: 30px; flex-shrink: 0; }
+    .review-bar-row span:last-child  { width: 24px; flex-shrink: 0; text-align: right; }
+
+    .review-bar-track {
+      flex          : 1;
+      height        : 6px;
+      border-radius : 3px;
+      background    : var(--color-off);
+      overflow      : hidden;
+    }
+
+    .review-bar-fill {
+      height        : 100%;
+      border-radius : 3px;
+      background    : linear-gradient(90deg, var(--color-gold), var(--color-gold-light));
+    }
+
+    .review-form {
+      background    : var(--color-surface);
+      border        : 1px solid var(--color-border2);
+      border-radius : var(--radius-small);
+      padding       : 20px;
+      box-shadow    : var(--shadow-card);
+      margin-bottom : 26px;
+    }
+
+    .review-form-title {
+      font-family   : var(--font-heading);
+      font-size     : 1rem;
+      color         : var(--color-gold-light);
+      margin-bottom : 14px;
+    }
+
+    .star-select { display: flex; gap: 6px; margin-bottom: 16px; }
+
+    .star-select button {
+      background  : none;
+      border      : none;
+      cursor      : pointer;
+      font-size   : 1.6rem;
+      color       : var(--color-text-light);
+      line-height : 1;
+      padding     : 0;
+      transition  : transform 0.15s, color 0.15s;
+    }
+
+    .star-select button:hover  { transform: scale(1.15); }
+    .star-select button.filled { color: var(--color-gold-light); }
+
+    .review-textarea {
+      width         : 100%;
+      min-height    : 90px;
+      resize        : vertical;
+      background    : var(--color-surface2);
+      border        : 1px solid var(--color-border2);
+      border-radius : var(--radius-small);
+      padding       : 12px 14px;
+      color         : var(--color-text);
+      font-family   : var(--font-body);
+      font-size     : 0.88rem;
+      margin-bottom : 14px;
+    }
+
+    .review-textarea::placeholder { color: var(--color-text-light); }
+    .review-textarea:focus        { outline: none; border-color: var(--color-gold); }
+
+    .review-form-error {
+      display       : none;
+      font-size     : 0.76rem;
+      color         : #c07070;
+      margin-bottom : 10px;
+    }
+
+    .review-form-error.show { display: block; }
+
+    .review-list { display: flex; flex-direction: column; gap: 14px; }
+
+    .review-item {
+      background    : var(--color-surface);
+      border        : 1px solid var(--color-border2);
+      border-radius : var(--radius-small);
+      padding       : 16px 18px;
+      box-shadow    : var(--shadow-card);
+    }
+
+    .review-item-head {
+      display         : flex;
+      align-items     : center;
+      justify-content : space-between;
+      margin-bottom   : 6px;
+    }
+
+    .review-item-user {
+      display     : flex;
+      align-items : center;
+      gap         : 9px;
+    }
+
+    .review-avatar {
+      width           : 32px; height: 32px;
+      border-radius   : 50%;
+      background      : linear-gradient(135deg, var(--color-gold), var(--color-gold-dark));
+      display         : flex;
+      align-items     : center;
+      justify-content : center;
+      font-size       : 0.8rem;
+      font-weight     : 600;
+      color           : var(--color-bg);
+      flex-shrink     : 0;
+    }
+
+    .review-item-name { font-size: 0.86rem; color: var(--color-text); }
+    .review-item-date { font-size: 0.7rem; color: var(--color-text-light); margin-top: 1px; }
+    .review-item-stars { font-size: 0.82rem; letter-spacing: 1px; color: var(--color-gold-light); white-space: nowrap; }
+    .review-item-text { font-size: 0.84rem; color: var(--color-text-mid); line-height: 1.6; margin-top: 8px; }
+
+    .btn-delete-review {
+      background  : none;
+      border      : none;
+      cursor      : pointer;
+      color       : var(--color-text-light);
+      font-size   : 0.72rem;
+      margin-top  : 10px;
+      transition  : color 0.2s;
+    }
+
+    .btn-delete-review:hover { color: #c07070; }
+
+    .review-empty {
+      text-align  : center;
+      color       : var(--color-text-light);
+      font-size   : 0.82rem;
+      padding     : 20px 0;
+    }
+
+    /* ============================================================
+       MERIT MODAL
+    ============================================================ */
+    .modal-overlay {
+      position        : fixed;
+      inset           : 0;
+      background      : rgba(0,0,0,0.6);
+      backdrop-filter : blur(8px);
+      z-index         : 200;
+      display         : none;
+      align-items     : center;
+      justify-content : center;
+      padding         : 20px;
+    }
+
+    .modal-overlay.open {
+      display   : flex;
+      animation : anim-fade-in 0.2s ease;
+    }
+
+    @keyframes anim-fade-in { from { opacity:0; } to { opacity:1; } }
+
+    .modal-box {
+      background    : var(--color-surface);
+      border        : 1px solid var(--color-border);
+      border-radius : var(--radius-card);
+      padding       : 28px;
+      max-width     : 380px;
+      width         : 100%;
+      max-height    : 90vh;
+      overflow-y    : auto;
+      box-shadow    : 0 24px 80px rgba(0,0,0,0.5);
+      animation     : anim-slide-up 0.28s ease;
+    }
+
+    @keyframes anim-slide-up {
+      from { transform: translateY(18px); opacity:0; }
+      to   { transform: translateY(0);    opacity:1; }
+    }
+
+    .modal-title {
+      font-family   : var(--font-heading);
+      font-weight   : 400;
+      font-size     : 1.05rem;
+      color         : var(--color-text);
+      margin-bottom : 18px;
+    }
+
+    .merit-options-grid {
+      display               : grid;
+      grid-template-columns : 1fr 1fr;
+      gap                   : 9px;
+      margin-bottom         : 18px;
+    }
+
+    .merit-option {
+      padding       : 14px;
+      border        : 1.5px solid var(--color-border2);
+      border-radius : var(--radius-small);
+      background    : none;
+      cursor        : pointer;
+      text-align    : center;
+      font-family   : var(--font-body);
+      transition    : all 0.2s;
+    }
+
+    .merit-option:hover, .merit-option.selected {
+      border-color : var(--color-gold);
+      background   : var(--color-gold-glow);
+    }
+
+    .merit-option-icon  { font-size: 1.5rem; margin-bottom: 5px; }
+    .merit-option-label { font-size: 0.78rem; color: var(--color-text-mid); }
+
+    .btn-modal-save { width: 100%; padding: 12px; margin-bottom: 8px; }
+
+    .btn-modal-close {
+      width         : 100%;
+      padding       : 11px;
+      border-radius : var(--radius-pill);
+      border        : 1px solid var(--color-border2);
+      background    : none;
+      cursor        : pointer;
+      font-family   : var(--font-body);
+      font-size     : 0.86rem;
+      color         : var(--color-text-mid);
+      transition    : all 0.2s;
+    }
+
+    .btn-modal-close:hover { border-color: var(--color-gold); color: var(--color-gold-light); }
+
+    /* ============================================================
+       FOOTER (app)
+    ============================================================ */
+    footer {
+      text-align  : center;
+      padding     : 28px;
+      font-size   : 0.73rem;
+      color       : var(--color-text-light);
+      border-top  : 1px solid var(--color-border2);
+      position    : relative;
+      z-index     : 1;
+    }
+
+    /* ============================================================
+       RESPONSIVE
+    ============================================================ */
+    @media (max-width: 600px) {
+      #hero h1           { font-size: 1.6rem; }
+      .nav-links         { display: none; }
+      .tab-bar           { flex-wrap: wrap; }
+      .tab-bar button    { font-size: 0.78rem; padding: 7px 10px; }
+      .method-grid       { grid-template-columns: 1fr; }
+      .hero-stats        { gap: 20px; padding: 20px; }
+      .hero-stat-divider { display: none; }
+      .auth-card         { padding: 32px 24px; }
+      .features-grid     { grid-template-columns: 1fr 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ============================================================
+       GLOBAL NAV
+  ============================================================ -->
+  <nav>
+    <div class="nav-inner">
+      <div class="nav-logo" onclick="showPage('home')">
+        <div class="nav-logo-icon">🪷</div>
+        <div class="nav-logo-text">
+          สงบใจ
+          <small>ศูนย์ปฏิบัติธรรมดิจิทัล</small>
+        </div>
+      </div>
+
+      <div class="nav-links" id="nav-links-home">
+        <a href="#" onclick="showPage('home'); return false;">หน้าหลัก</a>
+        <a href="#" onclick="scrollToFeatures(); return false;">คุณสมบัติ</a>
+        <a href="#" onclick="showPage('app'); return false;">เข้าใช้งาน</a>
+      </div>
+
+      <!-- ปุ่ม Sign In / Sign Up (แสดงตอนยังไม่ล็อกอิน) -->
+      <div class="nav-auth" id="nav-auth">
+        <button class="btn-signin" onclick="showPage('signin')">เข้าสู่ระบบ</button>
+        <button class="btn-signup" onclick="showPage('signup')">สมัครสมาชิก</button>
+      </div>
+
+      <!-- User info (แสดงหลังล็อกอิน) -->
+      <div class="nav-user" id="nav-user">
+        <div class="nav-user-avatar">🙏</div>
+        <span class="nav-user-name" id="nav-username">ผู้ใช้</span>
+        <button class="btn-logout" onclick="doLogout()">ออกจากระบบ</button>
+      </div>
+    </div>
+  </nav>
+
+
+  <!-- ============================================================
+       PAGE: HOME
+  ============================================================ -->
+  <div class="page active" id="page-home">
+
+    <!-- HERO -->
+    <section class="hero-section">
+      <div class="hero-orb hero-orb-1"></div>
+      <div class="hero-orb hero-orb-2"></div>
+      <div class="hero-orb hero-orb-3"></div>
+
+      <div class="hero-lotus">🪷</div>
+      <p class="hero-eyebrow">ศูนย์ปฏิบัติธรรมดิจิทัล</p>
+      <h1 class="hero-title">ใจสงบ<br><span>ชีวิตงาม</span></h1>
+      <p class="hero-desc">
+        พื้นที่เงียบสงบสำหรับการสวดมนต์ นั่งสมาธิ<br>
+        และเจริญบุญกุศลในทุกวัน ครบครันในที่เดียว
+      </p>
+
+      <div class="hero-actions">
+        <button class="btn-hero-primary" onclick="showPage('signup')">เริ่มใช้งานฟรี</button>
+        <button class="btn-hero-outline" onclick="showPage('app')">ทดลองใช้</button>
+      </div>
+
+      <div class="hero-stats" id="features-anchor">
+        <div class="hero-stat">
+          <div class="hero-stat-num">7+</div>
+          <div class="hero-stat-label">บทสวดมนต์</div>
+        </div>
+        <div class="hero-stat-divider"></div>
+        <div class="hero-stat">
+          <div class="hero-stat-num">3</div>
+          <div class="hero-stat-label">วิธีสมาธิ</div>
+        </div>
+        <div class="hero-stat-divider"></div>
+        <div class="hero-stat">
+          <div class="hero-stat-num">∞</div>
+          <div class="hero-stat-label">การบันทึกบุญ</div>
+        </div>
+        <div class="hero-stat-divider"></div>
+        <div class="hero-stat">
+          <div class="hero-stat-num">ฟรี</div>
+          <div class="hero-stat-label">ไม่มีค่าใช้จ่าย</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FEATURES -->
+    <section class="features-section">
+      <p class="section-label">คุณสมบัติ</p>
+      <h2 class="section-heading">ทุกสิ่งที่ต้องการ<br>เพื่อการปฏิบัติธรรม</h2>
+
+      <div class="features-grid">
+        <div class="feature-card" onclick="showPage('app')">
+          <div class="feature-icon">🙏</div>
+          <div class="feature-title">บทสวดมนต์ครบชุด</div>
+          <div class="feature-desc">ทำวัตรเช้า-เย็น พาหุง ชินบัญชร แผ่เมตตา พร้อมเนื้อบท บาลี-ไทย และลิงก์ YouTube</div>
+        </div>
+
+        <div class="feature-card" onclick="showPage('app')">
+          <div class="feature-icon">🧘</div>
+          <div class="feature-title">จับเวลานั่งสมาธิ</div>
+          <div class="feature-desc">ตั้งเวลาได้ตั้งแต่ 5–45 นาที มี SVG ring timer คู่มือหายใจ และวิธีฝึกสมาธิ 3 แบบ</div>
+        </div>
+
+        <div class="feature-card" onclick="showPage('app')">
+          <div class="feature-icon">🌸</div>
+          <div class="feature-title">บันทึกบุญกุศล</div>
+          <div class="feature-desc">ติดตามกิจกรรมดี ๆ ประจำวัน ตักบาตร สังฆทาน สวดมนต์ บริจาค พร้อมคะแนนสะสม</div>
+        </div>
+
+        <div class="feature-card" onclick="showPage('app')">
+          <div class="feature-icon">📅</div>
+          <div class="feature-title">โปรแกรมปฏิบัติธรรม</div>
+          <div class="feature-desc">ตารางประจำสัปดาห์ ติดตามความต่อเนื่อง streak 7 วัน พร้อมโปรแกรมวันพระพิเศษ</div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="home-footer">
+      🪷 สงบใจ — ขอให้ทุกท่านมีความสุขความเจริญ · สร้างด้วยความศรัทธาและความรัก<br>
+      <span style="margin-top:6px;display:block;">ผู้จัดทำ: นายนราวิชญ์ ฤทธิ์สมจิต 502 2 &nbsp;·&nbsp; นายปาณัสม์ นาคเวก 502 3</span>
+    </footer>
+
+  </div><!-- /page-home -->
+
+
+  <!-- ============================================================
+       PAGE: SIGN IN
+  ============================================================ -->
+  <div class="page" id="page-signin">
+    <div class="auth-bg"></div>
+    <div class="auth-card">
+      <div class="auth-logo">
+        <div class="auth-logo-icon">🪷</div>
+        <h2 class="auth-title">เข้าสู่ระบบ</h2>
+        <p class="auth-subtitle">ยินดีต้อนรับกลับสู่สงบใจ</p>
+      </div>
+
+      <div class="auth-error" id="signin-error">อีเมลหรือรหัสผ่านไม่ถูกต้อง กรุณาลองใหม่</div>
+
+      <div class="auth-form">
+        <div class="form-group">
+          <label class="form-label">อีเมล</label>
+          <div class="form-input-wrap">
+            <input class="form-input" type="email" id="signin-email" placeholder="your@email.com" autocomplete="email">
+            <span class="input-status-icon" id="signin-email-icon"></span>
+          </div>
+          <div class="field-hint" id="signin-email-hint"></div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">รหัสผ่าน</label>
+          <div class="form-input-wrap">
+            <input class="form-input has-toggle" type="password" id="signin-password" placeholder="••••••••" autocomplete="current-password">
+            <button type="button" class="pw-toggle-btn" data-target="signin-password" aria-label="แสดง/ซ่อนรหัสผ่าน">👁</button>
+          </div>
+        </div>
+        <div class="form-row">
+          <label class="form-check">
+            <input type="checkbox" id="signin-remember"> จำฉันไว้
+          </label>
+          <button class="form-link" type="button" onclick="openForgotModal()">ลืมรหัสผ่าน?</button>
+        </div>
+        <button class="btn-auth" onclick="doSignin()">เข้าสู่ระบบ</button>
+        <div class="auth-divider">หรือ</div>
+        <div class="auth-switch">
+          ยังไม่มีบัญชี?
+          <button class="form-link" onclick="showPage('signup')">สมัครสมาชิก</button>
+        </div>
+        <div style="margin-top:14px; text-align:center;">
+          <button class="form-link" onclick="showPage('home')" style="font-size:0.8rem; color:var(--color-text-light);">← กลับหน้าหลัก</button>
+        </div>
+        <div style="margin-top:6px; text-align:center;">
+          <button class="form-link" type="button" onclick="openAdminModal()" style="font-size:0.72rem; color:var(--color-text-light); opacity:0.6;">สำหรับผู้ดูแลระบบ</button>
+        </div>
+      </div>
+    </div>
+  </div><!-- /page-signin -->
+
+
+  <!-- ============================================================
+       PAGE: SIGN UP
+  ============================================================ -->
+  <div class="page" id="page-signup">
+    <div class="auth-bg"></div>
+    <div class="auth-card">
+      <div class="auth-logo">
+        <div class="auth-logo-icon">🪷</div>
+        <h2 class="auth-title">สมัครสมาชิก</h2>
+        <p class="auth-subtitle">เริ่มต้นการปฏิบัติธรรมดิจิทัล</p>
+      </div>
+
+      <div class="auth-error" id="signup-error">กรุณากรอกข้อมูลให้ครบถ้วน</div>
+
+      <div class="auth-form">
+        <div class="form-group">
+          <label class="form-label">ชื่อ-นามสกุล</label>
+          <input class="form-input" type="text" id="signup-name" placeholder="ชื่อของคุณ">
+        </div>
+        <div class="form-group">
+          <label class="form-label">อีเมล</label>
+          <div class="form-input-wrap">
+            <input class="form-input" type="email" id="signup-email" placeholder="your@email.com" autocomplete="email">
+            <span class="input-status-icon" id="signup-email-icon"></span>
+          </div>
+          <div class="field-hint" id="signup-email-hint"></div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">เบอร์โทรศัพท์</label>
+          <div class="form-input-wrap">
+            <input class="form-input" type="tel" id="signup-phone" placeholder="0812345678" autocomplete="tel" maxlength="10">
+            <span class="input-status-icon" id="signup-phone-icon"></span>
+          </div>
+          <div class="field-hint" id="signup-phone-hint"></div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">รหัสผ่าน</label>
+          <div class="form-input-wrap">
+            <input class="form-input has-toggle" type="password" id="signup-password" placeholder="อย่างน้อย 6 ตัวอักษร" autocomplete="new-password">
+            <button type="button" class="pw-toggle-btn" data-target="signup-password" aria-label="แสดง/ซ่อนรหัสผ่าน">👁</button>
+          </div>
+          <div class="pw-strength">
+            <div class="pw-strength-bar-track">
+              <div class="pw-strength-bar-fill" id="pw-strength-bar"></div>
+            </div>
+            <div class="pw-strength-label" id="pw-strength-label">ยังไม่ได้กรอกรหัสผ่าน</div>
+            <ul class="pw-strength-checklist" id="pw-strength-checklist">
+              <li data-rule="len">อย่างน้อย 8 ตัวอักษร</li>
+              <li data-rule="case">มีตัวพิมพ์เล็กและใหญ่</li>
+              <li data-rule="num">มีตัวเลข</li>
+              <li data-rule="sym">มีอักขระพิเศษ</li>
+            </ul>
+          </div>
+        </div>
+        <button class="btn-auth" onclick="doSignup()">สมัครสมาชิกฟรี</button>
+        <div class="auth-switch">
+          มีบัญชีแล้ว?
+          <button class="form-link" onclick="showPage('signin')">เข้าสู่ระบบ</button>
+        </div>
+        <div style="margin-top:14px; text-align:center;">
+          <button class="form-link" onclick="showPage('home')" style="font-size:0.8rem; color:var(--color-text-light);">← กลับหน้าหลัก</button>
+        </div>
+      </div>
+    </div>
+  </div><!-- /page-signup -->
+
+
+  <!-- ============================================================
+       PAGE: APP (เนื้อหาหลักเดิม)
+  ============================================================ -->
+  <div class="page" id="page-app">
+
+    <!-- app sub-nav -->
+    <div class="app-nav">
+      <div class="app-nav-inner">
+        <div class="app-nav-links">
+          <a href="#" class="active">หน้าหลัก</a>
+          <a href="#">บทสวด</a>
+          <a href="#">สมาธิ</a>
+          <a href="#">บุญกุศล</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="page-wrapper">
+
+      <!-- HERO (app) -->
+      <section id="hero">
+        <span class="hero-lotus-app">🪷</span>
+        <h1>ใจสงบ ชีวิตงาม</h1>
+        <p class="hero-desc-app">
+          พื้นที่เงียบสงบสำหรับการสวดมนต์ นั่งสมาธิ<br>
+          และเจริญบุญกุศลในทุกวัน
+        </p>
+        <div class="hero-badge">
+          🕯️ วันนี้สวดมนต์ไปแล้ว <b>2 ครั้ง</b> &nbsp;·&nbsp; ต่อเนื่อง <b>7 วัน</b>
+        </div>
+        <div class="quote-box" id="daily-quote">
+          <span id="quote-text">กำลังโหลดคำคม...</span>
+          <span class="quote-author" id="quote-author"></span>
+        </div>
+      </section>
+
+      <!-- TAB BAR -->
+      <div class="tab-bar" id="tab-bar">
+        <button class="active" data-tab="prayer">🙏 บทสวดมนต์</button>
+        <button data-tab="meditation">🧘 สมาธิ</button>
+        <button data-tab="merit">🌸 ทำบุญ</button>
+        <button data-tab="schedule">📅 โปรแกรม</button>
+        <button data-tab="review">⭐ รีวิว</button>
+      </div>
+
+      <!-- ============================================================
+           TAB PANE 1 : บทสวดมนต์
+      ============================================================ -->
+      <div class="tab-pane active" id="pane-prayer">
+
+        <p class="section-eyebrow">บทสวดมนต์</p>
+        <h2 class="section-title">เลือกบทสวดที่ต้องการ</h2>
+
+        <div class="search-box">
+          <span class="search-icon">🔍</span>
+          <input type="text" id="chant-search" placeholder="ค้นหาบทสวด เช่น ชินบัญชร, ทำวัตรเช้า...">
+        </div>
+
+        <div class="chip-row" id="filter-chips">
+          <button class="chip active" data-cat="all">ทั้งหมด</button>
+          <button class="chip" data-cat="เช้า">เช้า</button>
+          <button class="chip" data-cat="เย็น">เย็น</button>
+          <button class="chip" data-cat="ก่อนนอน">ก่อนนอน</button>
+          <button class="chip" data-cat="พิเศษ">พิเศษ</button>
+          <button class="chip" data-cat="โปรด">⭐ โปรด</button>
+        </div>
+
+        <div class="search-empty" id="search-empty">🙏 ไม่พบบทสวดที่ค้นหา ลองคำอื่นดูนะครับ</div>
+
+        <!-- CHANT 1 -->
+        <div class="chant-item" data-cat="เช้า" data-id="chant-1">
+          <div class="chant-head">
+            <div class="chant-icon">🌅</div>
+            <div class="chant-info">
+              <div class="chant-name">ทำวัตรเช้า (มีคำแปล)</div>
+              <div class="chant-sub">นะโม ตัสสะ ภะคะวะโต · ครบชุดพร้อมกรวดน้ำ</div>
+            </div>
+            <div class="chant-right">
+              <div class="chant-duration">~30 นาที</div>
+              <span class="tag">เช้า</span>
+              <div class="chant-actions">
+                <button class="btn-fav" title="เพิ่มรายการโปรด">☆</button>
+                <button class="btn-expand" title="ดูเนื้อบท">▾</button>
+                <button class="btn-play" data-url="https://www.youtube.com/watch?v=CQOb2cYVKCI" title="เปิด YouTube">▶</button>
+              </div>
+            </div>
+          </div>
+          <div class="lyrics-panel">
+            <div class="lyrics-body">
+              <div class="lyrics-section">
+                <div class="lyrics-section-title">นมัสการพระรัตนตรัย</div>
+                <div class="lyrics-line">
+                  <div class="lyrics-pali">นะโม ตัสสะ ภะคะวะโต อะระหะโต สัมมาสัมพุทธัสสะ (๓ จบ)</div>
+                  <div class="lyrics-meaning">ขอนอบน้อมแด่พระผู้มีพระภาคเจ้าพระองค์นั้น ซึ่งเป็นผู้ไกลจากกิเลส ตรัสรู้ชอบได้โดยพระองค์เอง</div>
+                </div>
+              </div>
+              <div class="lyrics-section">
+                <div class="lyrics-section-title">พุทธาภิถุติ</div>
+                <div class="lyrics-line">
+                  <div class="lyrics-pali">อะระหัง สัมมาสัมพุทโธ ภะคะวา พุทธัง ภะคะวันตัง อะภิวาเทมิ</div>
+                  <div class="lyrics-meaning">พระผู้มีพระภาคเจ้า เป็นพระอรหันต์ ตรัสรู้ชอบเอง — ข้าพเจ้าขออภิวาทพระผู้มีพระภาคเจ้าพระองค์นั้น</div>
+                </div>
+                <div class="lyrics-line">
+                  <div class="lyrics-pali">สวากขาโต ภะคะวะตา ธัมโม ธัมมัง นะมัสสามิ</div>
+                  <div class="lyrics-meaning">พระธรรม เป็นสิ่งที่พระผู้มีพระภาคเจ้าตรัสไว้ดีแล้ว — ข้าพเจ้าขอนมัสการพระธรรมนั้น</div>
+                </div>
+                <div class="lyrics-line">
+                  <div class="lyrics-pali">สุปะฏิปันโน ภะคะวะโต สาวะกะสังโฆ สังฆัง นะมามิ</div>
+                  <div class="lyrics-meaning">พระสงฆ์สาวกของพระผู้มีพระภาคเจ้า ปฏิบัติดีแล้ว — ข้าพเจ้าขอนอบน้อมพระสงฆ์นั้น</div>
+                </div>
+              </div>
+              <div class="lyrics-section">
+                <div class="lyrics-section-title">อิติปิโส — พุทธคุณ</div>
+                <div class="lyrics-line">
+                  <div class="lyrics-pali">อิติปิ โส ภะคะวา อะระหัง สัมมาสัมพุทโธ วิชชาจะระณะสัมปันโน สุคะโต โลกะวิทู อะนุตตะโร ปุริสะทัมมะสาระถิ สัตถา เทวะมะนุสสานัง พุทโธ ภะคะวาติ</div>
+                  <div class="lyrics-meaning">เพราะเหตุอย่างนี้ๆ พระผู้มีพระภาคเจ้านั้น เป็นผู้ไกลจากกิเลส ตรัสรู้ชอบเอง ถึงพร้อมด้วยวิชชาและจรณะ เสด็จไปดีแล้ว ทรงรู้โลก เป็นสารถีฝึกบุรุษ เป็นศาสดาของเทวดาและมนุษย์</div>
+                </div>
+              </div>
+              <button class="btn-youtube" data-url="https://www.youtube.com/watch?v=CQOb2cYVKCI">▶ ฟังเสียงสวดบน YouTube</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- CHANT 2 -->
+        <div class="chant-item" data-cat="เย็น" data-id="chant-2">
+          <div class="chant-head">
+            <div class="chant-icon">🌇</div>
+            <div class="chant-info">
+              <div class="chant-name">ทำวัตรเย็น (3 ภาษา)</div>
+              <div class="chant-sub">ไทย · จีน · อังกฤษ · Evening Chanting</div>
+            </div>
+            <div class="chant-right">
+              <div class="chant-duration">~30 นาที</div>
+              <span class="tag">เย็น</span>
+              <div class="chant-actions">
+                <button class="btn-fav" title="เพิ่มรายการโปรด">☆</button>
+                <button class="btn-expand">▾</button>
+                <button class="btn-play" data-url="https://www.youtube.com/watch?v=Z0Ccuq1IY74">▶</button>
+              </div>
+            </div>
+          </div>
+          <div class="lyrics-panel">
+            <div class="lyrics-body">
+              <div class="lyrics-section">
+                <div class="lyrics-section-title">บูชาพระรัตนตรัย (เย็น)</div>
+                <div class="lyrics-line">
+                  <div class="lyrics-pali">อะระหัง สัมมาสัมพุทโธ ภะคะวา พุทธัง ภะคะวันตัง อะภิวาเทมิ</div>
+                  <div class="lyrics-meaning">ข้าพเจ้าขออภิวาทพระผู้มีพระภาคอรหันตสัมมาสัมพุทธเจ้า</div>
+                </div>
+              </div>
+              <div class="lyrics-section">
+                <div class="lyrics-section-title">ธรรมคุณ</div>
+                <div class="lyrics-line">
+                  <div class="lyrics-pali">สวากขาโต ภะคะวะตา ธัมโม สันทิฏฐิโก อะกาลิโก เอหิปัสสิโก โอปะนะยิโก ปัจจัตตัง เวทิตัพโพ วิญญูหีติ</div>
+                  <div class="lyrics-meaning">พระธรรมอันพระผู้มีพระภาคตรัสดีแล้ว ผู้ปฏิบัติจะพึงเห็นเอง ไม่ขึ้นกับกาล ควรเรียกมาดู น้อมเข้ามาหาตน วิญญูชนพึงรู้เฉพาะตน</div>
+                </div>
+              </div>
+              <div class="lyrics-section">
+                <div class="lyrics-section-title">สังฆคุณ</div>
+                <div class="lyrics-line">
+                  <div class="lyrics-pali">สุปะฏิปันโน ภะคะวะโต สาวะกะสังโฆ อุชุปะฏิปันโน ญายะปะฏิปันโน สามีจิปะฏิปันโน ยะทิทัง จัตตาริ ปุริสะยุคานิ อัฏฐะ ปุริสะปุคคะลา</div>
+                  <div class="lyrics-meaning">สงฆ์สาวกของพระผู้มีพระภาค ปฏิบัติดี ปฏิบัติตรง ปฏิบัติเพื่อรู้ธรรม ปฏิบัติสมควร</div>
+                </div>
+              </div>
+              <button class="btn-youtube" data-url="https://www.youtube.com/watch?v=Z0Ccuq1IY74">▶ ฟังเสียงสวดบน YouTube</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- CHANT 3 -->
+        <div class="chant-item" data-cat="พิเศษ" data-id="chant-3">
+          <div class="chant-head">
+            <div class="chant-icon">☸️</div>
+            <div class="chant-info">
+              <div class="chant-name">อิติปิโส · พาหุง · ชินบัญชร · แผ่เมตตา</div>
+              <div class="chant-sub">บทสวดมนต์ครบชุด รวม 4 บทในคลิปเดียว</div>
+            </div>
+            <div class="chant-right">
+              <div class="chant-duration">12 นาที</div>
+              <span class="tag gold">พิเศษ</span>
+              <div class="chant-actions">
+                <button class="btn-fav" title="เพิ่มรายการโปรด">☆</button>
+                <button class="btn-expand">▾</button>
+                <button class="btn-play" data-url="https://www.youtube.com/watch?v=vNvq_bHr11k">▶</button>
+              </div>
+            </div>
+          </div>
+          <div class="lyrics-panel">
+            <div class="lyrics-body">
+              <div class="lyrics-section">
+                <div class="lyrics-section-title">พาหุงมหากา — ชัยมงคลคาถา</div>
+                <div class="lyrics-line">
+                  <div class="lyrics-pali">พาหุง สะหัสสะมะภินิมมิตะสาวุธันตัง ครีเมขะลัง อุทิตะโฆระสะเสนะมารัง ทานาทิธัมมะวิธินา ชิตะวา มุนินโท ตันเตชะสา ภะวะตุ เต ชะยะมังคะลานิ</div>
+                  <div class="lyrics-meaning">พระจอมมุนีทรงชนะมารผู้มีเสนาพลนับพัน ด้วยวิธีทานเป็นต้น — ด้วยเดชนั้น ขอชัยมงคลจงมีแก่ท่าน</div>
+                </div>
+              </div>
+              <div class="lyrics-section">
+                <div class="lyrics-section-title">บทแผ่เมตตา</div>
+                <div class="lyrics-line">
+                  <div class="lyrics-pali">สัพเพ สัตตา อะเวรา โหนตุ อัพยาปัชฌา โหนตุ อะนีฆา โหนตุ สุขี อัตตานัง ปะริหะรันตุ</div>
+                  <div class="lyrics-meaning">ขอสัตว์ทั้งหลายทั้งปวง จงเป็นผู้ไม่มีเวร ไม่มีความเบียดเบียน ไม่มีทุกข์ จงรักษาตนให้มีความสุขเถิด</div>
+                </div>
+              </div>
+              <button class="btn-youtube" data-url="https://www.youtube.com/watch?v=vNvq_bHr11k">▶ ฟังเสียงสวดบน YouTube</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- CHANT 4 -->
+        <div class="chant-item" data-cat="พิเศษ" data-id="chant-4">
+          <div class="chant-head">
+            <div class="chant-icon">🌸</div>
+            <div class="chant-info">
+              <div class="chant-name">ธรรมจักกัปปวัตตนสูตร</div>
+              <div class="chant-sub">ปฐมเทศนาของพระพุทธเจ้า · มีซับไทย-อังกฤษ-จีน</div>
+            </div>
+            <div class="chant-right">
+              <div class="chant-duration">17 นาที</div>
+              <span class="tag gold">พิเศษ</span>
+              <div class="chant-actions">
+                <button class="btn-fav" title="เพิ่มรายการโปรด">☆</button>
+                <button class="btn-expand">▾</button>
+                <button class="btn-play" data-url="https://www.youtube.com/watch?v=sSZI1ewkEFc">▶</button>
+              </div>
+            </div>
+          </div>
+          <div class="lyrics-panel">
+            <div class="lyrics-body">
+              <div class="lyrics-section">
+                <div class="lyrics-section-title">เปิดพระสูตร</div>
+                <div class="lyrics-line">
+                  <div class="lyrics-pali">เอวัมเม สุตัง เอกัง สะมะยัง ภะคะวา พาราณะสิยัง วิหะระติ อิสิปะตะเน มิคะทาเย</div>
+                  <div class="lyrics-meaning">ข้าพเจ้าได้ฟังมาแล้วอย่างนี้ สมัยหนึ่งพระผู้มีพระภาคประทับอยู่ ณ ป่าอิสิปตนมฤคทายวัน ใกล้เมืองพาราณสี</div>
+                </div>
+              </div>
+              <div class="lyrics-section">
+                <div class="lyrics-section-title">ทางสายกลาง</div>
+                <div class="lyrics-line">
+                  <div class="lyrics-pali">อิทัง โข ภิกขะเว มัชฌิมา ปะฏิปะทา ตะถาคะเตนะ อะภิสัมพุทธา จักขุกะระณี ญาณะกะระณี อุปะสะมายะ อะภิญญายะ สัมโพธายะ นิพพานายะ สังวัตตะติ</div>
+                  <div class="lyrics-meaning">ทางสายกลางนี้ตถาคตได้ตรัสรู้แล้ว ทำดวงตาให้เกิด ทำญาณให้เกิด เป็นไปเพื่อความสงบ ความรู้ยิ่ง ความตรัสรู้ และนิพพาน</div>
+                </div>
+              </div>
+              <div class="lyrics-section">
+                <div class="lyrics-section-title">อริยสัจ ๔</div>
+                <div class="lyrics-line">
+                  <div class="lyrics-pali">อิทัง โข ปะนะ ภิกขะเว ทุกขัง อะริยะสัจจัง ชาติปิ ทุกขา ชะราปิ ทุกขา มะระณัมปิ ทุกขัง</div>
+                  <div class="lyrics-meaning">ดูก่อนภิกษุทั้งหลาย นี้คือทุกขอริยสัจ — ความเกิดเป็นทุกข์ ความแก่เป็นทุกข์ ความตายเป็นทุกข์</div>
+                </div>
+              </div>
+              <button class="btn-youtube" data-url="https://www.youtube.com/watch?v=sSZI1ewkEFc">▶ ฟังเสียงสวดบน YouTube</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- CHANT 5 -->
+        <div class="chant-item" data-cat="พิเศษ" data-id="chant-5">
+          <div class="chant-head">
+            <div class="chant-icon">🌿</div>
+            <div class="chant-info">
+              <div class="chant-name">พระคาถาชินบัญชร ฉบับสมบูรณ์</div>
+              <div class="chant-sub">สมเด็จพระพุฒาจารย์โต · เสริมบารมี สิริมงคล</div>
+            </div>
+            <div class="chant-right">
+              <div class="chant-duration">~20 นาที</div>
+              <span class="tag gold">พิเศษ</span>
+              <div class="chant-actions">
+                <button class="btn-fav" title="เพิ่มรายการโปรด">☆</button>
+                <button class="btn-expand">▾</button>
+                <button class="btn-play" data-url="https://www.youtube.com/watch?v=eI-1NuL0PWM">▶</button>
+              </div>
+            </div>
+          </div>
+          <div class="lyrics-panel">
+            <div class="lyrics-body">
+              <div class="lyrics-section">
+                <div class="lyrics-section-title">ชินบัญชร — บทนำ</div>
+                <div class="lyrics-line">
+                  <div class="lyrics-pali">ชะยาสะนาคะตา พุทธา เชตวา มารัง สะวาหะนัง จะตุสัจจาสะภัง ระสัง เย ปิวิงสุ นะราสะภา</div>
+                  <div class="lyrics-meaning">พระพุทธเจ้าทั้งหลาย ผู้ประทับนั่งบนชัยอาสน์ ทรงชนะมารพร้อมพาหนะ ดื่มรสพระอริยสัจสี่ เป็นผู้ประเสริฐในหมู่นระ</div>
+                </div>
+              </div>
+              <div class="lyrics-section">
+                <div class="lyrics-section-title">พระรัตนตรัยปกปักรักษา</div>
+                <div class="lyrics-line">
+                  <div class="lyrics-pali">สีเส ปะติฏฐิโต มัยหัง พุทโธ ธัมโม ทะวิโลจะเน สังโฆ ปะติฏฐิโต มัยหัง อุเร สัพพะคุณากะโร</div>
+                  <div class="lyrics-meaning">พระพุทธเจ้าประดิษฐานอยู่บนศีรษะ พระธรรมอยู่ที่ดวงตาทั้งสอง พระสงฆ์ผู้เป็นบ่อแห่งคุณทั้งปวงอยู่ที่อก</div>
+                </div>
+              </div>
+              <button class="btn-youtube" data-url="https://www.youtube.com/watch?v=eI-1NuL0PWM">▶ ฟังเสียงสวดบน YouTube</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- CHANT 6 -->
+        <div class="chant-item" data-cat="ก่อนนอน" data-id="chant-6">
+          <div class="chant-head">
+            <div class="chant-icon">🌙</div>
+            <div class="chant-info">
+              <div class="chant-name">สวดมนต์ก่อนนอน — ธรรมจักกัปปวัตตนสูตร</div>
+              <div class="chant-sub">เสียงสงบนุ่ม · เหมาะก่อนนอน · ชีวิตดีขึ้น</div>
+            </div>
+            <div class="chant-right">
+              <div class="chant-duration">~18 นาที</div>
+              <span class="tag">ก่อนนอน</span>
+              <div class="chant-actions">
+                <button class="btn-fav" title="เพิ่มรายการโปรด">☆</button>
+                <button class="btn-expand">▾</button>
+                <button class="btn-play" data-url="https://www.youtube.com/watch?v=MpjqgHAFM6Q">▶</button>
+              </div>
+            </div>
+          </div>
+          <div class="lyrics-panel">
+            <div class="lyrics-body">
+              <div class="lyrics-section">
+                <div class="lyrics-section-title">นมัสการ ๓ จบ</div>
+                <div class="lyrics-line">
+                  <div class="lyrics-pali">นะโม ตัสสะ ภะคะวะโต อะระหะโต สัมมาสัมพุทธัสสะ (กล่าว ๓ ครั้ง)</div>
+                  <div class="lyrics-meaning">ขอนอบน้อมแด่พระผู้มีพระภาคเจ้าพระองค์นั้น ผู้เป็นพระอรหันต์ ตรัสรู้ชอบด้วยพระองค์เอง</div>
+                </div>
+              </div>
+              <div class="lyrics-section">
+                <div class="lyrics-section-title">แผ่เมตตาก่อนนอน</div>
+                <div class="lyrics-line">
+                  <div class="lyrics-pali">สัพเพ สัตตา สุขิตา โหนตุ นิทุกขา โหนตุ อะเวรา โหนตุ</div>
+                  <div class="lyrics-meaning">ขอสัตว์ทั้งหลายจงมีความสุข ไม่มีทุกข์ ไม่มีเวร</div>
+                </div>
+              </div>
+              <button class="btn-youtube" data-url="https://www.youtube.com/watch?v=MpjqgHAFM6Q">▶ ฟังเสียงสวดบน YouTube</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- CHANT 7 -->
+        <div class="chant-item" data-cat="พิเศษ" data-id="chant-7">
+          <div class="chant-head">
+            <div class="chant-icon">🕯️</div>
+            <div class="chant-info">
+              <div class="chant-name">ธรรมจักรฯ 3 จบ — ฉบับสมบูรณ์</div>
+              <div class="chant-sub">สำหรับวันพระหรือวันสำคัญ · ครบ 3 รอบ</div>
+            </div>
+            <div class="chant-right">
+              <div class="chant-duration">51 นาที</div>
+              <span class="tag gold">พิเศษ</span>
+              <div class="chant-actions">
+                <button class="btn-fav" title="เพิ่มรายการโปรด">☆</button>
+                <button class="btn-expand">▾</button>
+                <button class="btn-play" data-url="https://www.youtube.com/watch?v=oONTBnnHPbw">▶</button>
+              </div>
+            </div>
+          </div>
+          <div class="lyrics-panel">
+            <div class="lyrics-body">
+              <div class="lyrics-section">
+                <div class="lyrics-section-title">ปฐมเทศนา — ทรงแสดงธรรมครั้งแรก</div>
+                <div class="lyrics-line">
+                  <div class="lyrics-pali">เอวัมเม สุตัง เอกัง สะมะยัง ภะคะวา พาราณะสิยัง วิหะระติ อิสิปะตะเน มิคะทาเย</div>
+                  <div class="lyrics-meaning">ข้าพเจ้าได้ฟังมาแล้วอย่างนี้ สมัยหนึ่งพระผู้มีพระภาคประทับอยู่ที่ป่าอิสิปตนมฤคทายวัน ใกล้เมืองพาราณสี</div>
+                </div>
+              </div>
+              <div class="lyrics-section">
+                <div class="lyrics-section-title">ดวงตาเห็นธรรม</div>
+                <div class="lyrics-line">
+                  <div class="lyrics-pali">ยัญจะ กิญจิ สะมุทะยะธัมมัง สัพพันตัง นิโรธะธัมมันติ ภะคะวะโต ธัมมะจักขุง อุทะปาทิ</div>
+                  <div class="lyrics-meaning">สิ่งใดมีความเกิดขึ้นเป็นธรรมดา สิ่งนั้นทั้งปวงมีความดับไปเป็นธรรมดา — ดวงตาเห็นธรรมเกิดขึ้นแล้ว</div>
+                </div>
+              </div>
+              <button class="btn-youtube" data-url="https://www.youtube.com/watch?v=oONTBnnHPbw">▶ ฟังเสียงสวดบน YouTube</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="chant-hint">📖 กด ▾ เพื่อดูเนื้อบทสวดพร้อมคำแปล &nbsp;·&nbsp; กด ▶ เพื่อเปิดเสียงสวดบน YouTube</div>
+
+      </div><!-- /pane-prayer -->
+
+
+      <!-- ============================================================
+           TAB PANE 2 : สมาธิ
+      ============================================================ -->
+      <div class="tab-pane" id="pane-meditation">
+
+        <p class="section-eyebrow">สมาธิภาวนา</p>
+        <h2 class="section-title">กำหนดเวลานั่งสมาธิ</h2>
+
+        <div class="med-stats-row">
+          <div class="med-stat-box">
+            <div class="med-stat-number" id="med-total-minutes">0</div>
+            <div class="med-stat-label">นาทีสะสม</div>
+          </div>
+          <div class="med-stat-box">
+            <div class="med-stat-number" id="med-session-count">0</div>
+            <div class="med-stat-label">ครั้งที่ฝึก</div>
+          </div>
+          <div class="med-stat-box">
+            <div class="med-stat-number" id="med-today-minutes">0</div>
+            <div class="med-stat-label">นาทีวันนี้</div>
+          </div>
+        </div>
+
+        <div class="timer-card">
+          <div class="timer-ring-wrap">
+            <svg class="timer-ring-svg" viewBox="0 0 170 170">
+              <circle class="timer-ring-bg"       cx="85" cy="85" r="75"/>
+              <circle class="timer-ring-progress" cx="85" cy="85" r="75" id="ring-progress"/>
+            </svg>
+            <div class="timer-ring-label">
+              <div class="timer-display" id="timer-display">10:00</div>
+              <div class="timer-status"  id="timer-status">พร้อมเริ่ม</div>
+            </div>
+          </div>
+
+          <div class="timer-duration-row" id="duration-chips">
+            <button class="chip"        data-mins="5">5 นาที</button>
+            <button class="chip active" data-mins="10">10 นาที</button>
+            <button class="chip"        data-mins="15">15 นาที</button>
+            <button class="chip"        data-mins="20">20 นาที</button>
+            <button class="chip"        data-mins="30">30 นาที</button>
+            <button class="chip"        data-mins="45">45 นาที</button>
+          </div>
+
+          <div class="timer-controls">
+            <button class="btn-outline"  id="btn-reset">รีเซ็ต</button>
+            <button class="btn-primary"  id="btn-start">เริ่มนั่งสมาธิ</button>
+            <button class="btn-outline"  id="btn-breath">🌬 หายใจ</button>
+          </div>
+        </div>
+
+        <div class="breath-box" id="breath-box" style="display:none;">
+          <div class="breath-text">หายใจเข้า 4 วินาที · กลั้น 4 วินาที · หายใจออก 6 วินาที</div>
+          <div class="breath-ball"></div>
+          <div class="breath-label" id="breath-label">หายใจเข้าช้าๆ...</div>
+        </div>
+
+        <p class="section-eyebrow" style="margin-top:24px;">วิธีฝึกสมาธิ</p>
+        <div class="method-grid">
+          <div class="method-card">
+            <div class="method-icon">🌬️</div>
+            <div class="method-title">อานาปานสติ</div>
+            <div class="method-desc">กำหนดลมหายใจเข้า-ออก เป็นฐานสมาธิที่ดีที่สุดสำหรับผู้เริ่มต้น</div>
+            <div style="margin-top:10px;"><span class="tag">เริ่มต้น</span></div>
+          </div>
+          <div class="method-card">
+            <div class="method-icon">🧠</div>
+            <div class="method-title">วิปัสสนา</div>
+            <div class="method-desc">สังเกตความคิด ความรู้สึก โดยไม่ยึดติด เห็นสภาวะตามความเป็นจริง</div>
+            <div style="margin-top:10px;"><span class="tag">ปานกลาง</span></div>
+          </div>
+          <div class="method-card">
+            <div class="method-icon">💛</div>
+            <div class="method-title">เมตตาภาวนา</div>
+            <div class="method-desc">เจริญเมตตาต่อตนเองและสรรพสัตว์ เปิดใจกว้าง เต็มเปี่ยมด้วยความรัก</div>
+            <div style="margin-top:10px;"><span class="tag gold">ขั้นสูง</span></div>
+          </div>
+        </div>
+
+      </div><!-- /pane-meditation -->
+
+
+      <!-- ============================================================
+           TAB PANE 3 : ทำบุญ
+      ============================================================ -->
+      <div class="tab-pane" id="pane-merit">
+
+        <p class="section-eyebrow">บุญกุศล</p>
+        <h2 class="section-title">บันทึกบุญประจำวัน</h2>
+
+        <div class="merit-stats-grid">
+          <div class="merit-stat-box">
+            <div class="merit-stat-number" id="total-merit">127</div>
+            <div class="merit-stat-label">คะแนนบุญรวม</div>
+          </div>
+          <div class="merit-stat-box">
+            <div class="merit-stat-number">21</div>
+            <div class="merit-stat-label">วันต่อเนื่อง</div>
+          </div>
+          <div class="merit-stat-box">
+            <div class="merit-stat-number">8</div>
+            <div class="merit-stat-label">กิจกรรมเดือนนี้</div>
+          </div>
+          <div class="merit-stat-box">
+            <div class="merit-stat-number">3</div>
+            <div class="merit-stat-label">ทำบุญสัปดาห์นี้</div>
+          </div>
+        </div>
+
+        <p class="section-eyebrow">กิจกรรมล่าสุด</p>
+        <div id="merit-log">
+          <div class="merit-log-item">
+            <div class="merit-log-dot"></div>
+            <div class="merit-log-info">
+              <div class="merit-log-title">🏯 ถวายสังฆทาน</div>
+              <div class="merit-log-date">วานนี้ · 10:30 น.</div>
+            </div>
+            <div class="merit-log-points">+15 บุญ</div>
+          </div>
+          <div class="merit-log-item">
+            <div class="merit-log-dot"></div>
+            <div class="merit-log-info">
+              <div class="merit-log-title">📖 สวดมนต์เช้า-เย็น</div>
+              <div class="merit-log-date">วานนี้ · 06:00 น.</div>
+            </div>
+            <div class="merit-log-points">+10 บุญ</div>
+          </div>
+          <div class="merit-log-item">
+            <div class="merit-log-dot"></div>
+            <div class="merit-log-info">
+              <div class="merit-log-title">🍱 ตักบาตร</div>
+              <div class="merit-log-date">2 วันที่แล้ว · 07:00 น.</div>
+            </div>
+            <div class="merit-log-points">+20 บุญ</div>
+          </div>
+          <div class="merit-log-item">
+            <div class="merit-log-dot"></div>
+            <div class="merit-log-info">
+              <div class="merit-log-title">🧘 นั่งสมาธิ 30 นาที</div>
+              <div class="merit-log-date">3 วันที่แล้ว · 05:45 น.</div>
+            </div>
+            <div class="merit-log-points">+12 บุญ</div>
+          </div>
+        </div>
+
+        <button class="btn-add-merit" id="btn-open-merit-modal">+ บันทึกกิจกรรมบุญใหม่</button>
+        <button class="btn-reset-merit" id="btn-reset-merit">🔄 รีเซตคะแนนบุญทั้งหมด</button>
+
+      </div><!-- /pane-merit -->
+
+
+      <!-- ============================================================
+           TAB PANE 4 : โปรแกรม
+      ============================================================ -->
+      <div class="tab-pane" id="pane-schedule">
+
+        <p class="section-eyebrow">โปรแกรมประจำสัปดาห์</p>
+        <h2 class="section-title">ตารางปฏิบัติธรรม</h2>
+
+        <p style="font-size:0.8rem; color:var(--color-text-light); margin-bottom:10px;">ความต่อเนื่อง 7 วัน</p>
+        <div class="streak-row">
+          <div class="streak-day done">จ<br>✓</div>
+          <div class="streak-day done">อ<br>✓</div>
+          <div class="streak-day done">พ<br>✓</div>
+          <div class="streak-day done">พฤ<br>✓</div>
+          <div class="streak-day done">ศ<br>✓</div>
+          <div class="streak-day done">ส<br>✓</div>
+          <div class="streak-day today">อา<br>วัน</div>
+        </div>
+
+        <div class="schedule-card">
+          <div class="schedule-header">
+            <div class="schedule-name">🌅 เช้า — 05:30 – 07:00 น.</div>
+            <div class="schedule-badge">ทุกวัน</div>
+          </div>
+          <div class="session-row">
+            <div class="session-time">05:30</div>
+            <div class="session-name">ตื่นนอน ล้างหน้า</div>
+            <div class="session-bar"><div class="session-fill" style="width:100%"></div></div>
+          </div>
+          <div class="session-row">
+            <div class="session-time">05:45</div>
+            <div class="session-name">ทำวัตรเช้า</div>
+            <div class="session-bar"><div class="session-fill" style="width:100%"></div></div>
+          </div>
+          <div class="session-row">
+            <div class="session-time">06:15</div>
+            <div class="session-name">นั่งสมาธิ 20 นาที</div>
+            <div class="session-bar"><div class="session-fill" style="width:78%"></div></div>
+          </div>
+        </div>
+
+        <div class="schedule-card">
+          <div class="schedule-header">
+            <div class="schedule-name">🌇 เย็น — 18:00 – 19:00 น.</div>
+            <div class="schedule-badge">ทุกวัน</div>
+          </div>
+          <div class="session-row">
+            <div class="session-time">18:00</div>
+            <div class="session-name">ทำวัตรเย็น</div>
+            <div class="session-bar"><div class="session-fill" style="width:90%"></div></div>
+          </div>
+          <div class="session-row">
+            <div class="session-time">18:30</div>
+            <div class="session-name">แผ่เมตตา</div>
+            <div class="session-bar"><div class="session-fill" style="width:60%"></div></div>
+          </div>
+        </div>
+
+        <div class="schedule-card">
+          <div class="schedule-header">
+            <div class="schedule-name">☸️ วันธรรมสวนะ — พิเศษ</div>
+            <div class="schedule-badge">วันพระ</div>
+          </div>
+          <div class="session-row">
+            <div class="session-time">07:00</div>
+            <div class="session-name">ตักบาตร</div>
+            <div class="session-bar"><div class="session-fill" style="width:100%"></div></div>
+          </div>
+          <div class="session-row">
+            <div class="session-time">09:00</div>
+            <div class="session-name">ถวายสังฆทาน</div>
+            <div class="session-bar"><div class="session-fill" style="width:70%"></div></div>
+          </div>
+          <div class="session-row">
+            <div class="session-time">14:00</div>
+            <div class="session-name">สมาธิ 1 ชั่วโมง</div>
+            <div class="session-bar"><div class="session-fill" style="width:55%"></div></div>
+          </div>
+        </div>
+
+      </div><!-- /pane-schedule -->
+
+      <!-- ============================================================
+           TAB PANE 5 : รีวิว & ความคิดเห็น
+      ============================================================ -->
+      <div class="tab-pane" id="pane-review">
+
+        <p class="section-eyebrow">รีวิว & ความคิดเห็น</p>
+        <h2 class="section-title">ผู้ใช้พูดถึงสงบใจอย่างไร</h2>
+
+        <div class="review-summary">
+          <div class="review-summary-score">
+            <div class="review-summary-number" id="review-avg">0.0</div>
+            <div class="review-summary-stars" id="review-avg-stars">☆☆☆☆☆</div>
+            <div class="review-summary-count" id="review-count">0 รีวิว</div>
+          </div>
+          <div class="review-summary-bars" id="review-bars">
+            <!-- generated by JS -->
+          </div>
+        </div>
+
+        <div class="review-form">
+          <div class="review-form-title">แบ่งปันความรู้สึกของคุณ</div>
+
+          <div class="star-select" id="review-star-select">
+            <button type="button" data-value="1">★</button>
+            <button type="button" data-value="2">★</button>
+            <button type="button" data-value="3">★</button>
+            <button type="button" data-value="4">★</button>
+            <button type="button" data-value="5">★</button>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">ชื่อของคุณ (ไม่บังคับ)</label>
+            <input class="form-input" type="text" id="review-name" placeholder="เช่น คุณสมชาย" maxlength="40">
+          </div>
+
+          <textarea class="review-textarea" id="review-text" placeholder="เล่าประสบการณ์การใช้แอปสงบใจของคุณ..." maxlength="400"></textarea>
+
+          <div class="review-form-error" id="review-error">กรุณาให้คะแนนและเขียนความคิดเห็นก่อนส่ง</div>
+
+          <button class="btn-primary" id="btn-submit-review" style="width:100%;">✍️ ส่งรีวิว</button>
+        </div>
+
+        <p class="section-eyebrow">ความคิดเห็นทั้งหมด</p>
+        <div class="review-list" id="review-list">
+          <!-- generated by JS -->
+        </div>
+
+      </div><!-- /pane-review -->
+
+    </div><!-- /page-wrapper -->
+
+    <footer>
+      🪷 สงบใจ — ขอให้ทุกท่านมีความสุขความเจริญ · สร้างด้วยความศรัทธาและความรัก<br>
+      ผู้จัดทำ: นายนราวิชญ์ ฤทธิ์สมจิต 502 2 &nbsp;·&nbsp; นายปาณัสม์ นาคเวก 502 3
+    </footer>
+
+  </div><!-- /page-app -->
+
+
+  <!-- ============================================================
+       MODAL — Popup บันทึกบุญ
+  ============================================================ -->
+  <div class="modal-overlay" id="modal-merit">
+    <div class="modal-box">
+      <h3 class="modal-title">บันทึกกิจกรรมบุญ</h3>
+      <div class="merit-options-grid">
+        <button class="merit-option" data-merit="🍱 ตักบาตร"     data-pts="20">
+          <div class="merit-option-icon">🍱</div>
+          <div class="merit-option-label">ตักบาตร</div>
+        </button>
+        <button class="merit-option" data-merit="🏯 ถวายสังฆทาน" data-pts="15">
+          <div class="merit-option-icon">🏯</div>
+          <div class="merit-option-label">สังฆทาน</div>
+        </button>
+        <button class="merit-option" data-merit="📖 สวดมนต์"     data-pts="10">
+          <div class="merit-option-icon">📖</div>
+          <div class="merit-option-label">สวดมนต์</div>
+        </button>
+        <button class="merit-option" data-merit="🧘 นั่งสมาธิ"   data-pts="12">
+          <div class="merit-option-icon">🧘</div>
+          <div class="merit-option-label">สมาธิ</div>
+        </button>
+        <button class="merit-option" data-merit="🌿 ปล่อยสัตว์"  data-pts="18">
+          <div class="merit-option-icon">🌿</div>
+          <div class="merit-option-label">ปล่อยสัตว์</div>
+        </button>
+        <button class="merit-option" data-merit="💛 บริจาคทาน"   data-pts="16">
+          <div class="merit-option-icon">💛</div>
+          <div class="merit-option-label">บริจาค</div>
+        </button>
+      </div>
+      <button class="btn-primary btn-modal-save" id="btn-save-merit">บันทึกบุญ</button>
+      <button class="btn-modal-close"            id="btn-close-modal">ปิด</button>
+    </div>
+  </div>
+
+
+  <!-- ============================================================
+       MODAL: FORGOT PASSWORD — ระบบตั้งรหัสผ่านใหม่ที่ใช้งานได้จริง
+  ============================================================ -->
+  <div class="modal-overlay" id="modal-forgot">
+    <div class="modal-box">
+
+      <!-- STEP 1: กรอกอีเมล -->
+      <div id="forgot-step-email">
+        <h3 class="modal-title">ลืมรหัสผ่าน?</h3>
+        <p style="font-size:0.82rem; color:var(--color-text-mid); margin-bottom:18px;">กรอกอีเมลที่ใช้สมัครสมาชิก เพื่อตั้งรหัสผ่านใหม่</p>
+        <div class="auth-error" id="forgot-email-error">ไม่พบบัญชีผู้ใช้ที่ใช้อีเมลนี้</div>
+        <div class="form-group">
+          <label class="form-label">อีเมล</label>
+          <input class="form-input" type="email" id="forgot-email" placeholder="your@email.com" autocomplete="email">
+        </div>
+        <button class="btn-primary btn-modal-save" id="btn-forgot-next">ถัดไป</button>
+        <button class="btn-modal-close" onclick="closeForgotModal()">ยกเลิก</button>
+      </div>
+
+      <!-- STEP 2: ตั้งรหัสผ่านใหม่ -->
+      <div id="forgot-step-reset" style="display:none;">
+        <h3 class="modal-title">ตั้งรหัสผ่านใหม่</h3>
+        <p style="font-size:0.82rem; color:var(--color-text-mid); margin-bottom:18px;">สำหรับบัญชี <strong id="forgot-target-email" style="color:var(--color-gold-light);"></strong></p>
+        <div class="auth-error" id="forgot-reset-error">รหัสผ่านไม่ตรงกัน</div>
+        <div class="form-group">
+          <label class="form-label">รหัสผ่านใหม่</label>
+          <div class="form-input-wrap">
+            <input class="form-input has-toggle" type="password" id="forgot-new-password" placeholder="อย่างน้อย 8 ตัวอักษร" autocomplete="new-password">
+            <button type="button" class="pw-toggle-btn" data-target="forgot-new-password" aria-label="แสดง/ซ่อนรหัสผ่าน">👁</button>
+          </div>
+          <div class="pw-strength">
+            <div class="pw-strength-bar-track">
+              <div class="pw-strength-bar-fill" id="forgot-pw-strength-bar"></div>
+            </div>
+            <div class="pw-strength-label" id="forgot-pw-strength-label">ยังไม่ได้กรอกรหัสผ่าน</div>
+            <ul class="pw-strength-checklist" id="forgot-pw-strength-checklist">
+              <li data-rule="len">อย่างน้อย 8 ตัวอักษร</li>
+              <li data-rule="case">มีตัวพิมพ์เล็กและใหญ่</li>
+              <li data-rule="num">มีตัวเลข</li>
+              <li data-rule="sym">มีอักขระพิเศษ</li>
+            </ul>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">ยืนยันรหัสผ่านใหม่</label>
+          <div class="form-input-wrap">
+            <input class="form-input has-toggle" type="password" id="forgot-confirm-password" placeholder="พิมพ์รหัสผ่านใหม่อีกครั้ง" autocomplete="new-password">
+            <button type="button" class="pw-toggle-btn" data-target="forgot-confirm-password" aria-label="แสดง/ซ่อนรหัสผ่าน">👁</button>
+          </div>
+        </div>
+        <button class="btn-primary btn-modal-save" id="btn-forgot-save">บันทึกรหัสผ่านใหม่</button>
+        <button class="btn-modal-close" onclick="closeForgotModal()">ยกเลิก</button>
+      </div>
+
+      <!-- STEP 3: สำเร็จ -->
+      <div id="forgot-step-done" style="display:none; text-align:center;">
+        <div style="font-size:2.4rem; margin-bottom:10px;">🪷</div>
+        <h3 class="modal-title">ตั้งรหัสผ่านใหม่สำเร็จ</h3>
+        <p style="font-size:0.85rem; color:var(--color-text-mid); margin-bottom:20px;">คุณสามารถเข้าสู่ระบบด้วยรหัสผ่านใหม่ได้เลย</p>
+        <button class="btn-primary btn-modal-save" onclick="closeForgotModal()">กลับไปเข้าสู่ระบบ</button>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ============================================================
+       MODAL: ผู้ดูแลระบบ — ดู/ลบ รายชื่อผู้สมัครสมาชิก (จาก Google Sheet)
+  ============================================================ -->
+  <div class="modal-overlay" id="modal-admin">
+    <div class="modal-box" style="max-width:640px; width:92vw;">
+
+      <div id="admin-step-login">
+        <h3 class="modal-title">เข้าสู่ระบบผู้ดูแล</h3>
+        <p style="font-size:0.82rem; color:var(--color-text-mid); margin-bottom:18px;">กรอกรหัสผู้ดูแล (ADMIN_KEY) ที่ตั้งไว้ใน Google Apps Script</p>
+        <div class="auth-error" id="admin-login-error">รหัสไม่ถูกต้อง</div>
+        <div class="form-group">
+          <label class="form-label">รหัสผู้ดูแล</label>
+          <input class="form-input" type="password" id="admin-key-input" placeholder="ADMIN_KEY">
+        </div>
+        <button class="btn-primary btn-modal-save" id="btn-admin-login">เข้าสู่ระบบผู้ดูแล</button>
+        <button class="btn-modal-close" onclick="closeAdminModal()">ยกเลิก</button>
+      </div>
+
+      <div id="admin-step-list" style="display:none;">
+        <h3 class="modal-title">รายชื่อผู้สมัครสมาชิก</h3>
+        <div style="max-height:52vh; overflow:auto; margin:12px 0; border:1px solid var(--color-border, rgba(255,255,255,0.12)); border-radius:8px;">
+          <table style="width:100%; border-collapse:collapse; font-size:0.8rem;">
+            <thead>
+              <tr style="text-align:left; opacity:0.7;">
+                <th style="padding:8px;">ชื่อ</th>
+                <th style="padding:8px;">อีเมล</th>
+                <th style="padding:8px;">เบอร์โทร</th>
+                <th style="padding:8px;">สมัครเมื่อ</th>
+                <th style="padding:8px;"></th>
+              </tr>
+            </thead>
+            <tbody id="admin-user-table-body"></tbody>
+          </table>
+          <div id="admin-user-empty" style="display:none; padding:20px; text-align:center; opacity:0.6; font-size:0.8rem;">ยังไม่มีผู้สมัครสมาชิก</div>
+        </div>
+        <button class="btn-primary btn-modal-save" id="btn-admin-refresh">รีเฟรชรายชื่อ</button>
+        <button class="btn-modal-close" onclick="closeAdminModal()">ปิด</button>
+      </div>
+
+    </div>
+  </div>
+
+
+  <!-- ============================================================
+       JAVASCRIPT
+  ============================================================ -->
+  <script>
+
+    /* ============================================================
+       PAGE SYSTEM
+    ============================================================ */
+
+    var currentPage = 'home';
+
+    function showPage(pageId) {
+      document.querySelectorAll('.page').forEach(function(p) {
+        p.classList.remove('active');
+      });
+      var target = document.getElementById('page-' + pageId);
+      if (target) target.classList.add('active');
+      currentPage = pageId;
+      window.scrollTo(0, 0);
+    }
+
+    function scrollToFeatures() {
+      showPage('home');
+      setTimeout(function() {
+        var el = document.getElementById('features-anchor');
+        if (el) el.scrollIntoView({ behavior: 'smooth' });
+      }, 100);
+    }
+
+    /* ============================================================
+       AUTH LOGIC
+    ============================================================ */
+
+    var loggedInUser = null;
+
+    /* ============================================================
+       EMAIL VALIDATION — ตรวจจับว่าเป็นรูปแบบอีเมลจริงหรือไม่
+    ============================================================ */
+    var EMAIL_RE = /^[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(?:\.[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)+$/;
+
+    function isValidEmail(value) {
+      if (!value) return false;
+      if (value.length > 254) return false;
+      if (value.indexOf('..') !== -1) return false;
+      return EMAIL_RE.test(value);
+    }
+
+    function wireEmailValidation(inputId, iconId, hintId) {
+      var input = document.getElementById(inputId);
+      var icon  = document.getElementById(iconId);
+      var hint  = document.getElementById(hintId);
+      if (!input) return;
+
+      function check() {
+        var val = input.value.trim();
+        if (!val) {
+          input.classList.remove('valid', 'invalid');
+          icon.classList.remove('show');
+          hint.textContent = '';
+          hint.className = 'field-hint';
+          return;
+        }
+        if (isValidEmail(val)) {
+          input.classList.add('valid');
+          input.classList.remove('invalid');
+          icon.textContent = '✓';
+          icon.classList.add('show');
+          hint.textContent = 'รูปแบบอีเมลถูกต้อง';
+          hint.className = 'field-hint ok';
+        } else {
+          input.classList.add('invalid');
+          input.classList.remove('valid');
+          icon.textContent = '✕';
+          icon.classList.add('show');
+          hint.textContent = 'รูปแบบอีเมลไม่ถูกต้อง เช่น your@email.com';
+          hint.className = 'field-hint warn';
+        }
+      }
+
+      input.addEventListener('input', check);
+      input.addEventListener('blur', check);
+    }
+
+    wireEmailValidation('signin-email', 'signin-email-icon', 'signin-email-hint');
+    wireEmailValidation('signup-email', 'signup-email-icon', 'signup-email-hint');
+
+    /* ============================================================
+       PHONE VALIDATION — ตรวจจับว่าเป็นเบอร์โทรศัพท์ไทยที่ถูกต้อง
+       (10 หลัก ขึ้นต้นด้วย 0) — ใช้เป็น primary key คู่กับ email
+    ============================================================ */
+    var PHONE_RE = /^0[0-9]{9}$/;
+
+    function isValidPhone(value) {
+      if (!value) return false;
+      var digits = value.replace(/[^0-9]/g, '');
+      return PHONE_RE.test(digits);
+    }
+
+    function wirePhoneValidation(inputId, iconId, hintId) {
+      var input = document.getElementById(inputId);
+      var icon  = document.getElementById(iconId);
+      var hint  = document.getElementById(hintId);
+      if (!input) return;
+
+      function check() {
+        var val = input.value.replace(/[^0-9]/g, '');
+        input.value = val;
+        if (!val) {
+          input.classList.remove('valid', 'invalid');
+          icon.classList.remove('show');
+          hint.textContent = '';
+          hint.className = 'field-hint';
+          return;
+        }
+        if (isValidPhone(val)) {
+          input.classList.add('valid');
+          input.classList.remove('invalid');
+          icon.textContent = '✓';
+          icon.classList.add('show');
+          hint.textContent = 'รูปแบบเบอร์โทรศัพท์ถูกต้อง';
+          hint.className = 'field-hint ok';
+        } else {
+          input.classList.add('invalid');
+          input.classList.remove('valid');
+          icon.textContent = '✕';
+          icon.classList.add('show');
+          hint.textContent = 'กรุณากรอกเบอร์โทรศัพท์ 10 หลัก ขึ้นต้นด้วย 0';
+          hint.className = 'field-hint warn';
+        }
+      }
+
+      input.addEventListener('input', check);
+      input.addEventListener('blur', check);
+    }
+
+    wirePhoneValidation('signup-phone', 'signup-phone-icon', 'signup-phone-hint');
+
+    /* ============================================================
+       PASSWORD STRENGTH METER
+    ============================================================ */
+    function evaluatePasswordStrength(pw) {
+      var rules = {
+        len  : pw.length >= 8,
+        case : /[a-z]/.test(pw) && /[A-Z]/.test(pw),
+        num  : /[0-9]/.test(pw),
+        sym  : /[^a-zA-Z0-9]/.test(pw)
+      };
+      var score = 0;
+      if (rules.len)  score++;
+      if (rules.case) score++;
+      if (rules.num)  score++;
+      if (rules.sym)  score++;
+      if (pw.length >= 12 && score === 4) score = 5; // โบนัสความยาวมาก
+      return { rules: rules, score: score };
+    }
+
+    (function initPasswordStrength() {
+      var levels = [
+        { pct: 0,   color: '#3a3a40', text: 'ยังไม่ได้กรอกรหัสผ่าน' },
+        { pct: 20,  color: '#c94f4f', text: 'อ่อนมาก 😟' },
+        { pct: 40,  color: '#d97a3f', text: 'อ่อน 🙁' },
+        { pct: 65,  color: '#d4b83c', text: 'พอใช้ 🙂' },
+        { pct: 85,  color: '#8fbf5a', text: 'ปลอดภัยดี 😄' },
+        { pct: 100, color: '#4fb572', text: 'ปลอดภัยมาก 💪' }
+      ];
+
+      function wire(inputId, barId, labelId, checklistId) {
+        var pwInput   = document.getElementById(inputId);
+        var bar       = document.getElementById(barId);
+        var label     = document.getElementById(labelId);
+        var checklist = document.getElementById(checklistId);
+        if (!pwInput) return;
+
+        pwInput.addEventListener('input', function() {
+          var pw = pwInput.value;
+          var result = evaluatePasswordStrength(pw);
+          var lvl = levels[pw.length === 0 ? 0 : result.score];
+          bar.style.width      = lvl.pct + '%';
+          bar.style.background = lvl.color;
+          label.textContent    = lvl.text;
+
+          checklist.querySelectorAll('li').forEach(function(li) {
+            var rule = li.getAttribute('data-rule');
+            li.classList.toggle('met', !!result.rules[rule]);
+          });
+        });
+      }
+
+      wire('signup-password', 'pw-strength-bar', 'pw-strength-label', 'pw-strength-checklist');
+      wire('forgot-new-password', 'forgot-pw-strength-bar', 'forgot-pw-strength-label', 'forgot-pw-strength-checklist');
+    })();
+
+    /* ============================================================
+       USER DIRECTORY — บันทึกผ่าน Google Sheet (Google Apps Script)
+       ================================================================
+       วิธีตั้งค่า: deploy Google Apps Script เป็น Web App แล้ววาง URL
+       ที่ได้ลงในตัวแปร BACKEND_URL ด้านล่างนี้ (ดูขั้นตอนที่ Claude อธิบาย)
+       ถ้ายังไม่ตั้งค่า ระบบจะ fallback ไปใช้ window.storage/localStorage
+       แทนโดยอัตโนมัติ เพื่อให้ทดสอบแอปได้ก่อนตั้งค่า backend จริง
+    ============================================================ */
+    var BACKEND_URL = 'https://script.google.com/macros/s/AKfycbwwXLLqYF48F8xkHF72eWm7fyZwnplBDe1kc-NfHeHZ-zENLbv4N7L6sTEvqNRKEFV_xA/exec'; // <-- วาง Web App URL จาก Google Apps Script ตรงนี้ เช่น 'https://script.google.com/macros/s/AKfycb.../exec'
+    var USE_BACKEND = !!(BACKEND_URL && BACKEND_URL.indexOf('https://script.google.com') === 0);
+
+    function apiCall(action, payload) {
+      return fetch(BACKEND_URL, {
+        method: 'POST',
+        // ใช้ text/plain เพื่อเลี่ยง CORS preflight ที่ Apps Script เว็บแอปไม่รองรับ
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(Object.assign({ action: action }, payload || {}))
+      }).then(function(res) { return res.json(); });
+    }
+
+    var USERS_KEY = 'songbjai_users';
+    var hasCloudStorage = !!(window.storage && window.storage.get && window.storage.set);
+
+    function readUsersLocalFallback() {
+      try {
+        var raw = window.localStorage.getItem(USERS_KEY);
+        return raw ? JSON.parse(raw) : null;
+      } catch (e) { return null; }
+    }
+
+    function writeUsersLocalFallback(users) {
+      try { window.localStorage.setItem(USERS_KEY, JSON.stringify(users)); } catch (e) { /* ignore */ }
+    }
+
+    async function loadUsersLocal() {
+      if (hasCloudStorage) {
+        try {
+          var res = await window.storage.get(USERS_KEY, true);
+          var users = (res && res.value) ? JSON.parse(res.value) : null;
+          if (users) writeUsersLocalFallback(users);
+          return users;
+        } catch (e) {
+          return readUsersLocalFallback();
+        }
+      }
+      return readUsersLocalFallback();
+    }
+
+    async function saveUsersLocal(users) {
+      writeUsersLocalFallback(users);
+      if (hasCloudStorage) {
+        try { await window.storage.set(USERS_KEY, JSON.stringify(users), true); }
+        catch (e) { /* เก็บไว้ในเครื่องอย่างเดียว ถ้าเชื่อมต่อไม่ได้ */ }
+      }
+    }
+
+    async function seedDemoUserIfEmptyLocal() {
+      var users = await loadUsersLocal();
+      if (users === null) {
+        users = [{ name: 'ผู้ใช้ทดสอบ', email: 'demo@songbjai.com', phone: '0812345678', password: 'Demo1234!' }];
+        await saveUsersLocal(users);
+      }
+      return users;
+    }
+
+    async function findUserByEmailLocal(email) {
+      var users = await seedDemoUserIfEmptyLocal();
+      var target = email.trim().toLowerCase();
+      for (var i = 0; i < users.length; i++) {
+        if (users[i].email.toLowerCase() === target) return users[i];
+      }
+      return null;
+    }
+
+    async function findUserByPhoneLocal(phone) {
+      var users = await seedDemoUserIfEmptyLocal();
+      var target = (phone || '').replace(/[^0-9]/g, '');
+      for (var i = 0; i < users.length; i++) {
+        if ((users[i].phone || '').replace(/[^0-9]/g, '') === target) return users[i];
+      }
+      return null;
+    }
+
+    async function addUserLocal(user) {
+      var users = await seedDemoUserIfEmptyLocal();
+      users.push(user);
+      await saveUsersLocal(users);
+    }
+
+    async function updateUserPasswordLocal(email, newPassword) {
+      var users = await seedDemoUserIfEmptyLocal();
+      var target = email.trim().toLowerCase();
+      for (var i = 0; i < users.length; i++) {
+        if (users[i].email.toLowerCase() === target) {
+          users[i].password = newPassword;
+          await saveUsersLocal(users);
+          return true;
+        }
+      }
+      return false;
+    }
+
+    /* ------------------------------------------------------------
+       ฟังก์ชันหลักที่หน้าอื่น ๆ เรียกใช้ — เลือกใช้ backend (Google Sheet)
+       ถ้าตั้งค่า BACKEND_URL แล้ว ไม่งั้น fallback ไปใช้ local storage
+    ------------------------------------------------------------ */
+    var CONNECTION_ERROR = 'เชื่อมต่อระบบหลังบ้านไม่ได้ กรุณาตรวจสอบอินเทอร์เน็ตแล้วลองใหม่';
+
+    async function registerUser(user) {
+      if (USE_BACKEND) {
+        try { return await apiCall('signup', user); }
+        catch (e) { return { ok: false, error: CONNECTION_ERROR }; }
+      }
+      if (await findUserByEmailLocal(user.email)) {
+        return { ok: false, error: 'อีเมลนี้ถูกใช้งานแล้ว กรุณาเข้าสู่ระบบแทน' };
+      }
+      if (await findUserByPhoneLocal(user.phone)) {
+        return { ok: false, error: 'เบอร์โทรศัพท์นี้ถูกใช้งานแล้ว กรุณาเข้าสู่ระบบแทน' };
+      }
+      await addUserLocal(user);
+      return { ok: true };
+    }
+
+    async function authenticateUser(email, password) {
+      if (USE_BACKEND) {
+        try { return await apiCall('signin', { email: email, password: password }); }
+        catch (e) { return { ok: false, error: CONNECTION_ERROR }; }
+      }
+      var user = await findUserByEmailLocal(email);
+      if (!user) return { ok: false, error: 'ไม่พบบัญชีผู้ใช้ที่ใช้อีเมลนี้ กรุณาตรวจสอบอีเมล หรือสมัครสมาชิกใหม่' };
+      if (user.password !== password) return { ok: false, error: 'รหัสผ่านไม่ถูกต้อง กรุณาลองใหม่อีกครั้ง' };
+      return { ok: true, user: user };
+    }
+
+    async function requestPasswordReset(email) {
+      if (USE_BACKEND) {
+        try { return await apiCall('findUserByEmail', { email: email }); }
+        catch (e) { return { ok: false, error: CONNECTION_ERROR }; }
+      }
+      var user = await findUserByEmailLocal(email);
+      return user ? { ok: true, exists: true, user: user } : { ok: true, exists: false };
+    }
+
+    async function resetPasswordFor(email, newPassword) {
+      if (USE_BACKEND) {
+        try { return await apiCall('resetPassword', { email: email, newPassword: newPassword }); }
+        catch (e) { return { ok: false, error: CONNECTION_ERROR }; }
+      }
+      var success = await updateUserPasswordLocal(email, newPassword);
+      return success ? { ok: true } : { ok: false, error: 'ไม่พบบัญชีผู้ใช้' };
+    }
+
+    async function doSignin() {
+      var emailInput = document.getElementById('signin-email');
+      var email    = emailInput.value.trim();
+      var password = document.getElementById('signin-password').value;
+      var errEl    = document.getElementById('signin-error');
+      var remember = document.getElementById('signin-remember').checked;
+      var submitBtn = document.querySelector('#page-signin .btn-auth');
+
+      errEl.style.display = 'none';
+
+      if (!email || !password) {
+        errEl.style.display = 'block';
+        errEl.textContent = 'กรุณากรอกอีเมลและรหัสผ่าน';
+        return;
+      }
+
+      if (!isValidEmail(email)) {
+        errEl.style.display = 'block';
+        errEl.textContent = 'รูปแบบอีเมลไม่ถูกต้อง กรุณาตรวจสอบอีกครั้ง';
+        emailInput.focus();
+        return;
+      }
+
+      if (submitBtn) { submitBtn.disabled = true; submitBtn.textContent = 'กำลังเข้าสู่ระบบ...'; }
+      var result;
+      try {
+        result = await authenticateUser(email, password);
+      } finally {
+        if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = 'เข้าสู่ระบบ'; }
+      }
+
+      if (!result.ok) {
+        errEl.style.display = 'block';
+        errEl.textContent = result.error || 'เข้าสู่ระบบไม่สำเร็จ กรุณาลองใหม่อีกครั้ง';
+        if (/รหัสผ่าน/.test(result.error || '')) {
+          document.getElementById('signin-password').focus();
+        } else {
+          emailInput.focus();
+        }
+        return;
+      }
+
+      loggedInUser = { name: result.user.name, email: result.user.email, phone: result.user.phone };
+      setLoggedIn(remember);
+      showPage('app');
+    }
+
+    async function doSignup() {
+      var emailInput = document.getElementById('signup-email');
+      var phoneInput = document.getElementById('signup-phone');
+      var name     = document.getElementById('signup-name').value.trim();
+      var email    = emailInput.value.trim();
+      var phone    = phoneInput.value.trim();
+      var password = document.getElementById('signup-password').value;
+      var errEl    = document.getElementById('signup-error');
+      var submitBtn = document.querySelector('#page-signup .btn-auth');
+
+      errEl.style.display = 'none';
+
+      if (!name || !email || !phone) {
+        errEl.style.display = 'block';
+        errEl.textContent = 'กรุณากรอกข้อมูลให้ครบถ้วน';
+        return;
+      }
+
+      if (!isValidEmail(email)) {
+        errEl.style.display = 'block';
+        errEl.textContent = 'รูปแบบอีเมลไม่ถูกต้อง กรุณาตรวจสอบอีกครั้ง';
+        emailInput.focus();
+        return;
+      }
+
+      if (!isValidPhone(phone)) {
+        errEl.style.display = 'block';
+        errEl.textContent = 'กรุณากรอกเบอร์โทรศัพท์ 10 หลัก ขึ้นต้นด้วย 0';
+        phoneInput.focus();
+        return;
+      }
+
+      var strength = evaluatePasswordStrength(password);
+      if (password.length < 8) {
+        errEl.style.display = 'block';
+        errEl.textContent = 'รหัสผ่านต้องมีอย่างน้อย 8 ตัวอักษร';
+        return;
+      }
+      if (strength.score < 2) {
+        errEl.style.display = 'block';
+        errEl.textContent = 'รหัสผ่านยังไม่ปลอดภัยพอ ลองเพิ่มตัวเลข ตัวพิมพ์ใหญ่ หรืออักขระพิเศษ';
+        return;
+      }
+
+      if (submitBtn) { submitBtn.disabled = true; submitBtn.textContent = 'กำลังสมัครสมาชิก...'; }
+
+      try {
+        var result = await registerUser({ name: name, email: email, phone: phone, password: password });
+
+        if (!result.ok) {
+          errEl.style.display = 'block';
+          errEl.textContent = result.error || 'สมัครสมาชิกไม่สำเร็จ กรุณาลองใหม่อีกครั้ง';
+          if (/เบอร์โทรศัพท์/.test(result.error || '')) {
+            phoneInput.focus();
+          } else {
+            emailInput.focus();
+          }
+          return;
+        }
+
+        loggedInUser = { name: name, email: email, phone: phone };
+        setLoggedIn(false);
+        showPage('app');
+      } finally {
+        if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = 'สมัครสมาชิกฟรี'; }
+      }
+    }
+
+    /* ============================================================
+       PASSWORD VISIBILITY TOGGLE — ปุ่มดูรหัสผ่านขณะกรอก
+    ============================================================ */
+    document.querySelectorAll('.pw-toggle-btn').forEach(function(btn) {
+      btn.addEventListener('click', function() {
+        var target = document.getElementById(btn.getAttribute('data-target'));
+        if (!target) return;
+        var showing = target.type === 'text';
+        target.type = showing ? 'password' : 'text';
+        btn.textContent = showing ? '👁' : '🙈';
+      });
+    });
+
+    /* ============================================================
+       FORGOT PASSWORD MODAL — ระบบตั้งรหัสผ่านใหม่
+    ============================================================ */
+    (function initForgotPassword() {
+      var overlay      = document.getElementById('modal-forgot');
+      var stepEmail    = document.getElementById('forgot-step-email');
+      var stepReset     = document.getElementById('forgot-step-reset');
+      var stepDone      = document.getElementById('forgot-step-done');
+      var emailInput   = document.getElementById('forgot-email');
+      var emailErr     = document.getElementById('forgot-email-error');
+      var targetLabel  = document.getElementById('forgot-target-email');
+      var newPwInput   = document.getElementById('forgot-new-password');
+      var confirmInput = document.getElementById('forgot-confirm-password');
+      var resetErr     = document.getElementById('forgot-reset-error');
+      var nextBtn      = document.getElementById('btn-forgot-next');
+      var saveBtn      = document.getElementById('btn-forgot-save');
+      var resetTargetEmail = null;
+
+      window.openForgotModal = function() {
+        stepEmail.style.display = 'block';
+        stepReset.style.display = 'none';
+        stepDone.style.display  = 'none';
+        emailErr.style.display  = 'none';
+        resetErr.style.display  = 'none';
+        emailInput.value = document.getElementById('signin-email').value.trim();
+        newPwInput.value = '';
+        confirmInput.value = '';
+        overlay.classList.add('open');
+        emailInput.focus();
+      };
+
+      window.closeForgotModal = function() {
+        overlay.classList.remove('open');
+      };
+
+      overlay.addEventListener('click', function(event) {
+        if (event.target === overlay) closeForgotModal();
+      });
+
+      nextBtn.addEventListener('click', async function() {
+        var email = emailInput.value.trim();
+        emailErr.style.display = 'none';
+
+        if (!email || !isValidEmail(email)) {
+          emailErr.textContent = 'กรุณากรอกอีเมลให้ถูกต้อง';
+          emailErr.style.display = 'block';
+          return;
+        }
+
+        var originalText = nextBtn.textContent;
+        nextBtn.disabled = true;
+        nextBtn.textContent = 'กำลังตรวจสอบ...';
+        var result;
+        try {
+          result = await requestPasswordReset(email);
+        } finally {
+          nextBtn.disabled = false;
+          nextBtn.textContent = originalText;
+        }
+
+        if (!result.ok) {
+          emailErr.textContent = result.error || 'เกิดข้อผิดพลาด กรุณาลองใหม่อีกครั้ง';
+          emailErr.style.display = 'block';
+          return;
+        }
+
+        if (!result.exists) {
+          emailErr.textContent = 'ไม่พบบัญชีผู้ใช้ที่ใช้อีเมลนี้';
+          emailErr.style.display = 'block';
+          return;
+        }
+
+        resetTargetEmail = result.user ? result.user.email : email;
+        targetLabel.textContent = resetTargetEmail;
+        stepEmail.style.display = 'none';
+        stepReset.style.display = 'block';
+        newPwInput.focus();
+      });
+
+      saveBtn.addEventListener('click', async function() {
+        var pw  = newPwInput.value;
+        var cpw = confirmInput.value;
+        resetErr.style.display = 'none';
+
+        if (pw.length < 8) {
+          resetErr.textContent = 'รหัสผ่านต้องมีอย่างน้อย 8 ตัวอักษร';
+          resetErr.style.display = 'block';
+          return;
+        }
+
+        var strength = evaluatePasswordStrength(pw);
+        if (strength.score < 2) {
+          resetErr.textContent = 'รหัสผ่านยังไม่ปลอดภัยพอ ลองเพิ่มตัวเลข ตัวพิมพ์ใหญ่ หรืออักขระพิเศษ';
+          resetErr.style.display = 'block';
+          return;
+        }
+
+        if (pw !== cpw) {
+          resetErr.textContent = 'รหัสผ่านทั้งสองช่องไม่ตรงกัน';
+          resetErr.style.display = 'block';
+          return;
+        }
+
+        var originalText = saveBtn.textContent;
+        saveBtn.disabled = true;
+        saveBtn.textContent = 'กำลังบันทึก...';
+        var result;
+        try {
+          result = await resetPasswordFor(resetTargetEmail, pw);
+        } finally {
+          saveBtn.disabled = false;
+          saveBtn.textContent = originalText;
+        }
+
+        if (!result.ok) {
+          resetErr.textContent = result.error || 'บันทึกไม่สำเร็จ กรุณาลองใหม่อีกครั้ง';
+          resetErr.style.display = 'block';
+          return;
+        }
+
+        stepReset.style.display = 'none';
+        stepDone.style.display  = 'block';
+
+        // เติมอีเมลในฟอร์มเข้าสู่ระบบให้อัตโนมัติเพื่อความสะดวก
+        document.getElementById('signin-email').value = resetTargetEmail;
+      });
+    })();
+
+    /* ============================================================
+       ADMIN PANEL — ดู/ลบ รายชื่อผู้สมัครสมาชิกจาก Google Sheet
+       เข้าถึงด้วยรหัสผู้ดูแล (ADMIN_KEY ที่ตั้งไว้ใน Script Properties)
+    ============================================================ */
+    (function initAdminPanel() {
+      var overlay      = document.getElementById('modal-admin');
+      var stepLogin     = document.getElementById('admin-step-login');
+      var stepList      = document.getElementById('admin-step-list');
+      var keyInput      = document.getElementById('admin-key-input');
+      var loginErr      = document.getElementById('admin-login-error');
+      var loginBtn      = document.getElementById('btn-admin-login');
+      var refreshBtn    = document.getElementById('btn-admin-refresh');
+      var tbody         = document.getElementById('admin-user-table-body');
+      var emptyEl       = document.getElementById('admin-user-empty');
+      var currentAdminKey = '';
+
+      if (!overlay) return;
+
+      window.openAdminModal = function() {
+        overlay.classList.add('open');
+        stepLogin.style.display = 'block';
+        stepList.style.display  = 'none';
+        loginErr.classList.remove('show');
+        loginErr.style.display = 'none';
+        keyInput.value = '';
+        setTimeout(function() { keyInput.focus(); }, 50);
+      };
+
+      window.closeAdminModal = function() {
+        overlay.classList.remove('open');
+      };
+
+      overlay.addEventListener('click', function(event) {
+        if (event.target === overlay) closeAdminModal();
+      });
+
+      function formatTimestamp(ts) {
+        if (!ts) return '-';
+        var d = new Date(ts);
+        if (isNaN(d.getTime())) return String(ts);
+        return d.toLocaleDateString('th-TH', { day: 'numeric', month: 'short', year: 'numeric' }) +
+               ' ' + d.toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' });
+      }
+
+      function escapeHtml(str) {
+        var div = document.createElement('div');
+        div.textContent = str == null ? '' : String(str);
+        return div.innerHTML;
+      }
+
+      function renderUsers(users) {
+        tbody.innerHTML = '';
+        if (!users || !users.length) {
+          emptyEl.style.display = 'block';
+          return;
+        }
+        emptyEl.style.display = 'none';
+        users.forEach(function(u) {
+          var tr = document.createElement('tr');
+          tr.style.borderTop = '1px solid rgba(255,255,255,0.08)';
+          tr.innerHTML =
+            '<td style="padding:8px;">' + escapeHtml(u.name) + '</td>' +
+            '<td style="padding:8px;">' + escapeHtml(u.email) + '</td>' +
+            '<td style="padding:8px;">' + escapeHtml(u.phone) + '</td>' +
+            '<td style="padding:8px; white-space:nowrap;">' + escapeHtml(formatTimestamp(u.timestamp)) + '</td>' +
+            '<td style="padding:8px; text-align:right;">' +
+              '<button type="button" class="btn-delete-review" data-email="' + escapeHtml(u.email) + '">🗑️ ลบ</button>' +
+            '</td>';
+          tbody.appendChild(tr);
+        });
+      }
+
+      async function loadUsersAsAdmin() {
+        if (!USE_BACKEND) {
+          loginErr.textContent = 'ยังไม่ได้ตั้งค่า Google Apps Script (BACKEND_URL) — โปรดตั้งค่า backend ก่อนใช้งานหน้าผู้ดูแล';
+          loginErr.style.display = 'block';
+          return null;
+        }
+        try {
+          return await apiCall('adminListUsers', { adminKey: currentAdminKey });
+        } catch (e) {
+          return { ok: false, error: CONNECTION_ERROR };
+        }
+      }
+
+      loginBtn.addEventListener('click', async function() {
+        var key = keyInput.value.trim();
+        loginErr.style.display = 'none';
+
+        if (!key) {
+          loginErr.textContent = 'กรุณากรอกรหัสผู้ดูแล';
+          loginErr.style.display = 'block';
+          return;
+        }
+
+        var originalText = loginBtn.textContent;
+        loginBtn.disabled = true;
+        loginBtn.textContent = 'กำลังตรวจสอบ...';
+        currentAdminKey = key;
+        var result = await loadUsersAsAdmin();
+        loginBtn.disabled = false;
+        loginBtn.textContent = originalText;
+
+        if (!result) return; // BACKEND_URL ยังไม่ได้ตั้งค่า ข้อความแสดงไปแล้ว
+        if (!result.ok) {
+          loginErr.textContent = result.error || 'เข้าสู่ระบบผู้ดูแลไม่สำเร็จ';
+          loginErr.style.display = 'block';
+          return;
+        }
+
+        stepLogin.style.display = 'none';
+        stepList.style.display  = 'block';
+        renderUsers(result.users);
+      });
+
+      refreshBtn.addEventListener('click', async function() {
+        var originalText = refreshBtn.textContent;
+        refreshBtn.disabled = true;
+        refreshBtn.textContent = 'กำลังโหลด...';
+        var result = await loadUsersAsAdmin();
+        refreshBtn.disabled = false;
+        refreshBtn.textContent = originalText;
+        if (result && result.ok) renderUsers(result.users);
+      });
+
+      tbody.addEventListener('click', async function(event) {
+        var btn = event.target.closest('button[data-email]');
+        if (!btn) return;
+        var email = btn.getAttribute('data-email');
+        if (!window.confirm('ยืนยันลบบัญชี ' + email + ' ?')) return;
+
+        btn.disabled = true;
+        btn.textContent = 'กำลังลบ...';
+        try {
+          var res = await apiCall('adminDeleteUser', { adminKey: currentAdminKey, email: email });
+          if (res && res.ok) {
+            var listRes = await loadUsersAsAdmin();
+            if (listRes && listRes.ok) renderUsers(listRes.users);
+          } else {
+            window.alert((res && res.error) || 'ลบไม่สำเร็จ กรุณาลองใหม่อีกครั้ง');
+            btn.disabled = false;
+            btn.textContent = '🗑️ ลบ';
+          }
+        } catch (e) {
+          window.alert(CONNECTION_ERROR);
+          btn.disabled = false;
+          btn.textContent = '🗑️ ลบ';
+        }
+      });
+    })();
+
+    /* ============================================================
+       SESSION PERSISTENCE — ระบบจำข้อมูลการลงชื่อเข้าใช้
+       - sessionStorage : จำ session ไว้จนกว่าจะปิดแท็บ/เบราว์เซอร์ (ทุกครั้งที่ล็อกอิน)
+       - localStorage    : จำ session ข้ามการปิดเบราว์เซอร์ ถ้าติ๊ก "จำฉันไว้"
+       - remembered email: จำแค่อีเมลไว้เติมให้อัตโนมัติ แม้จะไม่ได้จำ session เต็มรูปแบบ
+    ============================================================ */
+    var SESSION_KEY  = 'songbjai_session';
+    var REMEMBER_KEY = 'songbjai_remember_email';
+
+    function setLoggedIn(remember) {
+      document.getElementById('nav-auth').style.display = 'none';
+      var navUser = document.getElementById('nav-user');
+      navUser.style.display = 'flex';
+      document.getElementById('nav-username').textContent = loggedInUser.name;
+
+      var sessionData = JSON.stringify(loggedInUser);
+      try {
+        // จำไว้เสมอสำหรับแท็บนี้ ป้องกันข้อมูลหายเมื่อรีเฟรชหน้า
+        sessionStorage.setItem(SESSION_KEY, sessionData);
+
+        if (remember) {
+          localStorage.setItem(SESSION_KEY, sessionData);
+          localStorage.setItem(REMEMBER_KEY, loggedInUser.email);
+        } else {
+          localStorage.removeItem(SESSION_KEY);
+        }
+      } catch (e) {
+        // เบราว์เซอร์บางตัว (โหมดส่วนตัว) อาจบล็อก storage — ใช้งานต่อได้โดยไม่จำข้อมูล
+        console.warn('ไม่สามารถบันทึกข้อมูลการเข้าสู่ระบบได้:', e);
+      }
+    }
+
+    function doLogout() {
+      loggedInUser = null;
+      document.getElementById('nav-auth').style.display = 'flex';
+      document.getElementById('nav-user').style.display  = 'none';
+      try {
+        sessionStorage.removeItem(SESSION_KEY);
+        localStorage.removeItem(SESSION_KEY);
+        // ยังคงจำอีเมลไว้เติมให้ในฟอร์มครั้งถัดไป แต่ไม่ auto-login แล้ว
+      } catch (e) { /* เพิกเฉยถ้า storage ใช้งานไม่ได้ */ }
+      showPage('home');
+    }
+
+    function restoreSession() {
+      var raw = null;
+      try {
+        raw = sessionStorage.getItem(SESSION_KEY) || localStorage.getItem(SESSION_KEY);
+      } catch (e) { return; }
+
+      if (!raw) return;
+      try {
+        var user = JSON.parse(raw);
+        if (user && user.email) {
+          loggedInUser = user;
+          document.getElementById('nav-auth').style.display = 'none';
+          var navUser = document.getElementById('nav-user');
+          navUser.style.display = 'flex';
+          document.getElementById('nav-username').textContent = user.name;
+        }
+      } catch (e) { /* ข้อมูลเสียหาย ไม่ต้อง auto-login */ }
+    }
+
+    function prefillRememberedEmail() {
+      var savedEmail = null;
+      try { savedEmail = localStorage.getItem(REMEMBER_KEY); } catch (e) { return; }
+      if (!savedEmail) return;
+      var emailInput  = document.getElementById('signin-email');
+      var rememberBox = document.getElementById('signin-remember');
+      if (emailInput)  emailInput.value = savedEmail;
+      if (rememberBox) rememberBox.checked = true;
+    }
+
+    restoreSession();
+    prefillRememberedEmail();
+
+    /* ============================================================
+       A. TAB SWITCHING
+    ============================================================ */
+
+    (function initTabs() {
+      var tabBar   = document.getElementById('tab-bar');
+      var tabBtns  = tabBar.querySelectorAll('button');
+      var tabPanes = document.querySelectorAll('.tab-pane');
+
+      tabBar.addEventListener('click', function(event) {
+        var clickedBtn = event.target.closest('button');
+        if (!clickedBtn) return;
+        var targetTab = clickedBtn.getAttribute('data-tab');
+        tabBtns.forEach(function(btn)   { btn.classList.remove('active'); });
+        tabPanes.forEach(function(pane) { pane.classList.remove('active'); });
+        clickedBtn.classList.add('active');
+        document.getElementById('pane-' + targetTab).classList.add('active');
+      });
+    })();
+
+    /* ============================================================
+       B. CHANT FILTER CHIPS
+    ============================================================ */
+
+    window.chantFavorites = new Set();
+
+    (function initFilter() {
+      var filterRow   = document.getElementById('filter-chips');
+      var chantItems  = document.querySelectorAll('.chant-item');
+      var searchInput = document.getElementById('chant-search');
+      var emptyMsg    = document.getElementById('search-empty');
+      var selectedCat = 'all';
+
+      function applyFilter() {
+        var query = (searchInput.value || '').trim().toLowerCase();
+        var visibleCount = 0;
+        chantItems.forEach(function(item) {
+          var itemCat  = item.getAttribute('data-cat');
+          var itemId   = item.getAttribute('data-id');
+          var name     = (item.querySelector('.chant-name') ? item.querySelector('.chant-name').textContent : '').toLowerCase();
+          var sub      = (item.querySelector('.chant-sub')  ? item.querySelector('.chant-sub').textContent  : '').toLowerCase();
+
+          var matchesCat = selectedCat === 'all'
+            ? true
+            : (selectedCat === 'โปรด' ? window.chantFavorites.has(itemId) : itemCat === selectedCat);
+          var matchesSearch = !query || name.indexOf(query) !== -1 || sub.indexOf(query) !== -1;
+
+          var visible = matchesCat && matchesSearch;
+          item.style.display = visible ? '' : 'none';
+          if (visible) visibleCount++;
+        });
+        emptyMsg.style.display = visibleCount === 0 ? 'block' : 'none';
+      }
+
+      window.reapplyChantFilter = applyFilter;
+
+      filterRow.addEventListener('click', function(event) {
+        var clickedChip = event.target.closest('.chip');
+        if (!clickedChip) return;
+        selectedCat = clickedChip.getAttribute('data-cat');
+        filterRow.querySelectorAll('.chip').forEach(function(chip) { chip.classList.remove('active'); });
+        clickedChip.classList.add('active');
+        applyFilter();
+      });
+
+      searchInput.addEventListener('input', applyFilter);
+    })();
+
+    /* ============================================================
+       B2. FAVORITE CHANTS — บันทึกรายการโปรดถาวร
+    ============================================================ */
+    (function initFavorites() {
+      document.querySelectorAll('.btn-fav').forEach(function(btn) {
+        btn.addEventListener('click', function(event) {
+          event.stopPropagation();
+          var item = btn.closest('.chant-item');
+          var id   = item.getAttribute('data-id');
+          if (window.chantFavorites.has(id)) {
+            window.chantFavorites.delete(id);
+            btn.classList.remove('active');
+            btn.textContent = '☆';
+          } else {
+            window.chantFavorites.add(id);
+            btn.classList.add('active');
+            btn.textContent = '★';
+          }
+          if (window.persistFavorites) window.persistFavorites();
+          if (window.reapplyChantFilter) window.reapplyChantFilter();
+        });
+      });
+    })();
+
+    /* ============================================================
+       C. LYRICS EXPAND / COLLAPSE
+    ============================================================ */
+
+    (function initLyrics() {
+      document.querySelectorAll('.btn-expand').forEach(function(btn) {
+        btn.addEventListener('click', function(event) {
+          event.stopPropagation();
+          var panel  = btn.closest('.chant-item').querySelector('.lyrics-panel');
+          var isOpen = panel.classList.toggle('open');
+          btn.classList.toggle('open', isOpen);
+          btn.textContent = isOpen ? '▴' : '▾';
+        });
+      });
+    })();
+
+    /* ============================================================
+       D. YOUTUBE BUTTONS
+    ============================================================ */
+
+    (function initYouTube() {
+      document.querySelectorAll('.btn-play').forEach(function(btn) {
+        btn.addEventListener('click', function(event) {
+          event.stopPropagation();
+          window.open(btn.getAttribute('data-url'), '_blank', 'noopener');
+        });
+      });
+      document.querySelectorAll('.btn-youtube').forEach(function(btn) {
+        btn.addEventListener('click', function() {
+          window.open(btn.getAttribute('data-url'), '_blank', 'noopener');
+        });
+      });
+    })();
+
+    /* ============================================================
+       E. MEDITATION TIMER
+    ============================================================ */
+
+    (function initTimer() {
+      var RADIUS        = 75;
+      var CIRCUMFERENCE = 2 * Math.PI * RADIUS;
+      var ringEl        = document.getElementById('ring-progress');
+      var displayEl     = document.getElementById('timer-display');
+      var statusEl      = document.getElementById('timer-status');
+      var startBtn      = document.getElementById('btn-start');
+      var resetBtn      = document.getElementById('btn-reset');
+      var durationRow   = document.getElementById('duration-chips');
+      var totalSeconds  = 600;
+      var remainingSeconds = 600;
+      var timerInterval = null;
+      var isRunning     = false;
+
+      ringEl.style.strokeDasharray  = CIRCUMFERENCE;
+      ringEl.style.strokeDashoffset = CIRCUMFERENCE;
+
+      function pad(n) { return String(n).padStart(2, '0'); }
+
+      function updateDisplay() {
+        var mins = Math.floor(remainingSeconds / 60);
+        var secs = remainingSeconds % 60;
+        displayEl.textContent = pad(mins) + ':' + pad(secs);
+        var progress = 1 - (remainingSeconds / totalSeconds);
+        ringEl.style.strokeDashoffset = CIRCUMFERENCE * (1 - progress);
+      }
+
+      startBtn.addEventListener('click', function() {
+        if (isRunning) {
+          clearInterval(timerInterval);
+          isRunning = false;
+          startBtn.textContent = 'เริ่มนั่งสมาธิ';
+          statusEl.textContent = 'หยุดพัก';
+        } else {
+          if (remainingSeconds === 0) { remainingSeconds = totalSeconds; updateDisplay(); }
+          isRunning = true;
+          startBtn.textContent = 'หยุดชั่วคราว';
+          statusEl.textContent = 'กำลังนั่งสมาธิ...';
+          timerInterval = setInterval(function() {
+            remainingSeconds--;
+            updateDisplay();
+            if (remainingSeconds <= 0) {
+              clearInterval(timerInterval);
+              isRunning = false;
+              startBtn.textContent = 'เริ่มใหม่';
+              statusEl.textContent = 'จบแล้ว 🙏';
+              if (window.playBellSound) window.playBellSound();
+              if (window.logMeditationSession) window.logMeditationSession(Math.round(totalSeconds / 60));
+            }
+          }, 1000);
+        }
+      });
+
+      resetBtn.addEventListener('click', function() {
+        clearInterval(timerInterval);
+        isRunning = false;
+        remainingSeconds = totalSeconds;
+        startBtn.textContent = 'เริ่มนั่งสมาธิ';
+        statusEl.textContent = 'พร้อมเริ่ม';
+        updateDisplay();
+      });
+
+      durationRow.addEventListener('click', function(event) {
+        var clickedChip = event.target.closest('.chip');
+        if (!clickedChip) return;
+        clearInterval(timerInterval);
+        isRunning = false;
+        durationRow.querySelectorAll('.chip').forEach(function(chip) { chip.classList.remove('active'); });
+        clickedChip.classList.add('active');
+        totalSeconds = parseInt(clickedChip.getAttribute('data-mins')) * 60;
+        remainingSeconds = totalSeconds;
+        startBtn.textContent = 'เริ่มนั่งสมาธิ';
+        statusEl.textContent = 'พร้อมเริ่ม';
+        updateDisplay();
+      });
+
+      updateDisplay();
+    })();
+
+    /* ============================================================
+       F. BREATH GUIDE
+    ============================================================ */
+
+    (function initBreath() {
+      var breathBtn   = document.getElementById('btn-breath');
+      var breathBox   = document.getElementById('breath-box');
+      var breathLabel = document.getElementById('breath-label');
+      var steps = ['หายใจเข้าช้าๆ...', 'กลั้นลมหายใจ...', 'หายใจออกช้าๆ...', 'พักก่อนสักครู่...'];
+      var stepIndex = 0;
+
+      breathBtn.addEventListener('click', function() {
+        breathBox.style.display = (breathBox.style.display === 'none') ? 'block' : 'none';
+      });
+
+      setInterval(function() {
+        stepIndex = (stepIndex + 1) % steps.length;
+        if (breathLabel) breathLabel.textContent = steps[stepIndex];
+      }, 3500);
+    })();
+
+    /* ============================================================
+       G. MERIT MODAL
+    ============================================================ */
+
+    (function initMeritModal() {
+      var overlay      = document.getElementById('modal-merit');
+      var openBtn      = document.getElementById('btn-open-merit-modal');
+      var closeBtn     = document.getElementById('btn-close-modal');
+      var saveBtn      = document.getElementById('btn-save-merit');
+      var meritLog     = document.getElementById('merit-log');
+      var totalMeritEl = document.getElementById('total-merit');
+      var selectedOption = null;
+
+      openBtn.addEventListener('click', function() {
+        selectedOption = null;
+        overlay.querySelectorAll('.merit-option').forEach(function(opt) { opt.classList.remove('selected'); });
+        overlay.classList.add('open');
+      });
+
+      closeBtn.addEventListener('click', function() { overlay.classList.remove('open'); });
+
+      overlay.addEventListener('click', function(event) {
+        if (event.target === overlay) overlay.classList.remove('open');
+      });
+
+      overlay.querySelectorAll('.merit-option').forEach(function(opt) {
+        opt.addEventListener('click', function() {
+          overlay.querySelectorAll('.merit-option').forEach(function(o) { o.classList.remove('selected'); });
+          opt.classList.add('selected');
+          selectedOption = { name: opt.getAttribute('data-merit'), pts: parseInt(opt.getAttribute('data-pts')) };
+        });
+      });
+
+      saveBtn.addEventListener('click', function() {
+        if (!selectedOption) { alert('กรุณาเลือกกิจกรรมก่อนครับ 🙏'); return; }
+        var newItem = document.createElement('div');
+        newItem.className = 'merit-log-item';
+        newItem.innerHTML =
+          '<div class="merit-log-dot"></div>' +
+          '<div class="merit-log-info">' +
+            '<div class="merit-log-title">' + selectedOption.name + '</div>' +
+            '<div class="merit-log-date">วันนี้ · เพิ่งบันทึก</div>' +
+          '</div>' +
+          '<div class="merit-log-points">+' + selectedOption.pts + ' บุญ</div>';
+        meritLog.insertBefore(newItem, meritLog.firstChild);
+        var current = parseInt(totalMeritEl.textContent);
+        var newTotal = current + selectedOption.pts;
+        totalMeritEl.textContent = newTotal;
+        overlay.classList.remove('open');
+        if (window.persistMeritEntry) window.persistMeritEntry(selectedOption, newTotal);
+      });
+    })();
+
+    /* ============================================================
+       H. RESET MERIT
+    ============================================================ */
+
+    (function initResetMerit() {
+      var resetBtn     = document.getElementById('btn-reset-merit');
+      var meritLog     = document.getElementById('merit-log');
+      var totalMeritEl = document.getElementById('total-merit');
+
+      resetBtn.addEventListener('click', function() {
+        if (!window.confirm('รีเซตคะแนนบุญและรายการกิจกรรมทั้งหมดใช่ไหม?\n\nคะแนนจะกลับเป็น 0 และรายการจะถูกล้างออก')) return;
+        meritLog.innerHTML = '';
+        totalMeritEl.textContent = '0';
+        var emptyMsg = document.createElement('div');
+        emptyMsg.style.cssText = 'padding:20px 0; text-align:center; font-size:0.84rem; color:var(--color-text-light);';
+        emptyMsg.textContent = '🌸 ยังไม่มีกิจกรรมบุญ กดปุ่มด้านล่างเพื่อเริ่มบันทึก';
+        meritLog.appendChild(emptyMsg);
+        if (window.resetMeritStorage) window.resetMeritStorage();
+      });
+    })();
+
+    /* ============================================================
+       Feature cards on homepage → go to app
+    ============================================================ */
+    document.querySelectorAll('.feature-card').forEach(function(card) {
+      card.addEventListener('click', function() { showPage('app'); });
+    });
+
+    /* ============================================================
+       I. RIPPLE EFFECT — ลูกเล่นเมื่อคลิกปุ่ม/การ์ดต่างๆ
+    ============================================================ */
+    (function initRipple() {
+      var RIPPLE_SELECTOR = '.btn-signin, .btn-signup, .btn-hero-primary, .btn-auth, ' +
+        '.btn-primary, .btn-play, .btn-youtube, .feature-card, .method-card, .chip, .btn-logout';
+
+      document.addEventListener('click', function(event) {
+        var el = event.target.closest(RIPPLE_SELECTOR);
+        if (!el) return;
+
+        var rect = el.getBoundingClientRect();
+        var size = Math.max(rect.width, rect.height) * 1.4;
+        var circle = document.createElement('span');
+        circle.className = 'ripple';
+        circle.style.width  = size + 'px';
+        circle.style.height = size + 'px';
+        circle.style.left = (event.clientX - rect.left - size / 2) + 'px';
+        circle.style.top  = (event.clientY - rect.top  - size / 2) + 'px';
+        el.appendChild(circle);
+        setTimeout(function() { circle.remove(); }, 650);
+      });
+    })();
+
+    /* ============================================================
+       J. CARD TILT — เอียงการ์ดตามตำแหน่งเมาส์เล็กน้อย
+    ============================================================ */
+    (function initTilt() {
+      document.querySelectorAll('.feature-card, .method-card').forEach(function(card) {
+        card.addEventListener('mousemove', function(event) {
+          var rect = card.getBoundingClientRect();
+          var x = (event.clientX - rect.left) / rect.width  - 0.5;
+          var y = (event.clientY - rect.top)  / rect.height - 0.5;
+          card.style.transform = 'perspective(600px) rotateX(' + (-y * 6) + 'deg) rotateY(' + (x * 6) + 'deg) translateY(-3px)';
+        });
+        card.addEventListener('mouseleave', function() {
+          card.style.transform = '';
+        });
+      });
+    })();
+
+    /* ============================================================
+       K. SPARKLE — เมื่อบันทึกกิจกรรมบุญสำเร็จ
+    ============================================================ */
+    (function initSparkleOnMerit() {
+      var saveBtn = document.getElementById('btn-save-merit');
+      if (!saveBtn) return;
+      var emojis = ['✨', '🌸', '🪷', '⭐'];
+
+      saveBtn.addEventListener('click', function(event) {
+        var rect = saveBtn.getBoundingClientRect();
+        for (var i = 0; i < 6; i++) {
+          var s = document.createElement('span');
+          s.className = 'sparkle-pop';
+          s.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+          var startX = rect.left + rect.width / 2 + (Math.random() * 40 - 20);
+          var startY = rect.top + rect.height / 2;
+          s.style.left = startX + 'px';
+          s.style.top  = startY + 'px';
+          s.style.setProperty('--sx', (Math.random() * 80 - 40) + 'px');
+          document.body.appendChild(s);
+          (function(el) { setTimeout(function() { el.remove(); }, 950); })(s);
+        }
+      });
+    })();
+
+    /* ============================================================
+       L. BELL SOUND — เสียงระฆังเมื่อจบการนั่งสมาธิ
+    ============================================================ */
+    window.playBellSound = function() {
+      try {
+        var Ctx = window.AudioContext || window.webkitAudioContext;
+        var ctx = new Ctx();
+        var now = ctx.currentTime;
+        [660, 990, 1320].forEach(function(freq, i) {
+          var osc  = ctx.createOscillator();
+          var gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.value = freq;
+          gain.gain.setValueAtTime(0.0001, now);
+          gain.gain.exponentialRampToValueAtTime(0.22 / (i + 1), now + 0.03);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + 3.2);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + 3.3);
+        });
+        setTimeout(function() { ctx.close(); }, 3600);
+      } catch (e) { /* Web Audio ไม่รองรับในเบราว์เซอร์นี้ */ }
+    };
+
+    /* ============================================================
+       M. คำคมธรรมะประจำวัน — สุ่มตามวันที่ (คงที่ตลอดวัน)
+    ============================================================ */
+    (function initDailyQuote() {
+      var quotes = [
+        { text: 'ใจที่สงบ คือจุดเริ่มต้นของปัญญา', author: 'ภาวนาเพื่อความเบิกบาน' },
+        { text: 'ลมหายใจที่รู้ตัว คือที่พึ่งที่อยู่กับเราเสมอ', author: 'แนวปฏิบัติอานาปานสติ' },
+        { text: 'ทำวันนี้ให้ดีที่สุด แล้วปล่อยวางส่วนที่เหลือ', author: 'คติเตือนใจ' },
+        { text: 'ให้โดยไม่หวังผล คือบุญที่แท้จริง', author: 'หลักแห่งทาน' },
+        { text: 'ความสงบไม่ได้อยู่ที่ไหนไกล อยู่ที่ใจที่หยุดวิ่งตามความคิด', author: 'คติเตือนใจ' },
+        { text: 'เมตตาที่มีต่อผู้อื่น เริ่มต้นจากเมตตาที่มีต่อตนเอง', author: 'แนวปฏิบัติเมตตาภาวนา' },
+        { text: 'ทุกลมหายใจคือโอกาสเริ่มต้นใหม่', author: 'คติเตือนใจ' },
+        { text: 'สิ่งใดเกิดขึ้น สิ่งนั้นย่อมดับไป จงเห็นตามความเป็นจริง', author: 'หลักไตรลักษณ์' },
+        { text: 'สวดมนต์ไม่ใช่เพื่อขอ แต่เพื่อฝึกใจให้นิ่ง', author: 'คติเตือนใจ' },
+        { text: 'ความเพียรเล็กๆ ทุกวัน สร้างการเปลี่ยนแปลงที่ยิ่งใหญ่', author: 'คติเตือนใจ' }
+      ];
+      var dayOfYear = Math.floor((Date.now() - new Date(new Date().getFullYear(), 0, 0)) / 86400000);
+      var pick = quotes[dayOfYear % quotes.length];
+      var textEl   = document.getElementById('quote-text');
+      var authorEl = document.getElementById('quote-author');
+      if (textEl)   textEl.textContent   = '“' + pick.text + '”';
+      if (authorEl) authorEl.textContent = pick.author;
+    })();
+
+    /* ============================================================
+       N. ระบบบันทึกข้อมูลถาวร (window.storage) — โปรด / บุญ / สถิติสมาธิ
+       หมายเหตุ: ถ้าเปิดไฟล์นอกสภาพแวดล้อมที่รองรับ window.storage
+       ฟีเจอร์ทั้งหมดยังใช้งานได้ปกติ เพียงแต่จะไม่จำข้อมูลข้ามครั้งที่เปิด
+    ============================================================ */
+    (function initPersistence() {
+      var hasStorage = !!(window.storage && window.storage.get && window.storage.set);
+
+      // ---------- สถิติสมาธิ ----------
+      var medMinutesEl  = document.getElementById('med-total-minutes');
+      var medCountEl    = document.getElementById('med-session-count');
+      var medTodayEl    = document.getElementById('med-today-minutes');
+      var todayKey      = new Date().toDateString();
+
+      function renderMedStats(stats) {
+        if (!stats) return;
+        medMinutesEl.textContent = stats.totalMinutes || 0;
+        medCountEl.textContent   = stats.sessionCount || 0;
+        medTodayEl.textContent   = (stats.lastDay === todayKey) ? (stats.todayMinutes || 0) : 0;
+      }
+
+      window.logMeditationSession = function(minutes) {
+        if (!hasStorage) {
+          medMinutesEl.textContent = (parseInt(medMinutesEl.textContent) || 0) + minutes;
+          medCountEl.textContent   = (parseInt(medCountEl.textContent)   || 0) + 1;
+          medTodayEl.textContent   = (parseInt(medTodayEl.textContent)   || 0) + minutes;
+          return;
+        }
+        window.storage.get('meditation-stats', false).then(function(res) {
+          var stats = res && res.value ? JSON.parse(res.value) : { totalMinutes: 0, sessionCount: 0, todayMinutes: 0, lastDay: todayKey };
+          if (stats.lastDay !== todayKey) { stats.todayMinutes = 0; stats.lastDay = todayKey; }
+          stats.totalMinutes = (stats.totalMinutes || 0) + minutes;
+          stats.sessionCount = (stats.sessionCount || 0) + 1;
+          stats.todayMinutes = (stats.todayMinutes || 0) + minutes;
+          window.storage.set('meditation-stats', JSON.stringify(stats), false).catch(function() {});
+          renderMedStats(stats);
+        }).catch(function() {
+          var stats = { totalMinutes: minutes, sessionCount: 1, todayMinutes: minutes, lastDay: todayKey };
+          window.storage.set('meditation-stats', JSON.stringify(stats), false).catch(function() {});
+          renderMedStats(stats);
+        });
+      };
+
+      // ---------- รายการโปรด ----------
+      window.persistFavorites = function() {
+        if (!hasStorage) return;
+        window.storage.set('chant-favorites', JSON.stringify(Array.from(window.chantFavorites)), false).catch(function() {});
+      };
+
+      function applyFavoritesToUI() {
+        document.querySelectorAll('.btn-fav').forEach(function(btn) {
+          var id = btn.closest('.chant-item').getAttribute('data-id');
+          if (window.chantFavorites.has(id)) { btn.classList.add('active'); btn.textContent = '★'; }
+        });
+      }
+
+      // ---------- บุญกุศล ----------
+      window.persistMeritEntry = function(option, newTotal) {
+        if (!hasStorage) return;
+        window.storage.get('merit-entries', false).then(function(res) {
+          var entries = res && res.value ? JSON.parse(res.value) : [];
+          entries.unshift({ name: option.name, pts: option.pts, ts: Date.now() });
+          window.storage.set('merit-entries', JSON.stringify(entries), false).catch(function() {});
+          window.storage.set('merit-total', String(newTotal), false).catch(function() {});
+        }).catch(function() {
+          window.storage.set('merit-entries', JSON.stringify([{ name: option.name, pts: option.pts, ts: Date.now() }]), false).catch(function() {});
+          window.storage.set('merit-total', String(newTotal), false).catch(function() {});
+        });
+      };
+
+      window.resetMeritStorage = function() {
+        if (!hasStorage) return;
+        window.storage.delete('merit-entries', false).catch(function() {});
+        window.storage.delete('merit-total', false).catch(function() {});
+      };
+
+      function renderStoredMeritEntries(entries, total) {
+        var meritLog     = document.getElementById('merit-log');
+        var totalMeritEl = document.getElementById('total-merit');
+        if (!entries || !entries.length) return;
+        entries.slice().reverse().forEach(function(entry) {
+          var newItem = document.createElement('div');
+          newItem.className = 'merit-log-item';
+          var when = new Date(entry.ts);
+          var isToday = when.toDateString() === todayKey;
+          var dateLabel = isToday
+            ? ('วันนี้ · ' + when.toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' }))
+            : (when.toLocaleDateString('th-TH', { day: 'numeric', month: 'short' }) + ' · ' + when.toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' }));
+          newItem.innerHTML =
+            '<div class="merit-log-dot"></div>' +
+            '<div class="merit-log-info">' +
+              '<div class="merit-log-title">' + entry.name + '</div>' +
+              '<div class="merit-log-date">' + dateLabel + '</div>' +
+            '</div>' +
+            '<div class="merit-log-points">+' + entry.pts + ' บุญ</div>';
+          meritLog.insertBefore(newItem, meritLog.firstChild);
+        });
+        if (typeof total === 'number' && !isNaN(total)) totalMeritEl.textContent = total;
+      }
+
+      // ---------- โหลดข้อมูลทั้งหมดตอนเริ่มต้น ----------
+      if (!hasStorage) return;
+
+      window.storage.get('chant-favorites', false).then(function(res) {
+        var ids = res && res.value ? JSON.parse(res.value) : [];
+        window.chantFavorites = new Set(ids);
+        applyFavoritesToUI();
+        if (window.reapplyChantFilter) window.reapplyChantFilter();
+      }).catch(function() {});
+
+      window.storage.get('meditation-stats', false).then(function(res) {
+        if (res && res.value) renderMedStats(JSON.parse(res.value));
+      }).catch(function() {});
+
+      Promise.all([
+        window.storage.get('merit-entries', false).catch(function() { return null; }),
+        window.storage.get('merit-total', false).catch(function() { return null; })
+      ]).then(function(results) {
+        var entries = results[0] && results[0].value ? JSON.parse(results[0].value) : [];
+        var total   = results[1] && results[1].value ? parseInt(results[1].value) : NaN;
+        renderStoredMeritEntries(entries, total);
+      });
+    })();
+
+    /* ============================================================
+       O. ระบบรีวิว & ความคิดเห็น
+       หมายเหตุ: รีวิวถูกบันทึกแบบ "shared" — ผู้ใช้ทุกคนที่เปิดหน้านี้
+       จะเห็นรีวิวเดียวกัน (เหมือนรีวิวสาธารณะของแอป)
+    ============================================================ */
+    (function initReviews() {
+      var hasStorage = !!(window.storage && window.storage.get && window.storage.set);
+      var REVIEW_KEY = 'app-reviews';
+
+      var SEED_REVIEWS = [
+        { id: 'seed-1', name: 'คุณอรุณี', rating: 5, text: 'ใช้สวดมนต์ทุกเช้าก่อนไปทำงาน รู้สึกใจสงบขึ้นมากค่ะ เสียงระฆังตอนจบสมาธิเพราะมาก', ts: Date.now() - 1000 * 60 * 60 * 24 * 6, dynamic: false },
+        { id: 'seed-2', name: 'คุณธนกร', rating: 4, text: 'แอปใช้งานง่าย ชอบฟีเจอร์บันทึกบุญ ทำให้อยากทำความดีต่อเนื่องทุกวัน อยากให้เพิ่มเสียงสวดมนต์ในอนาคต', ts: Date.now() - 1000 * 60 * 60 * 24 * 3, dynamic: false },
+        { id: 'seed-3', name: 'คุณปาณิสรา', rating: 5, text: 'คำคมธรรมะประจำวันช่วยเตือนสติได้ดีมาก ดีไซน์สวยงาม ใช้แล้วรู้สึกผ่อนคลาย', ts: Date.now() - 1000 * 60 * 60 * 24, dynamic: false }
+      ];
+
+      var starSelect   = document.getElementById('review-star-select');
+      var nameInput    = document.getElementById('review-name');
+      var textInput    = document.getElementById('review-text');
+      var errorEl      = document.getElementById('review-error');
+      var submitBtn    = document.getElementById('btn-submit-review');
+      var listEl       = document.getElementById('review-list');
+      var avgEl        = document.getElementById('review-avg');
+      var avgStarsEl   = document.getElementById('review-avg-stars');
+      var countEl      = document.getElementById('review-count');
+      var barsEl       = document.getElementById('review-bars');
+
+      if (!starSelect || !listEl) return;
+
+      var selectedRating = 0;
+      var sessionAddedIds = new Set();
+      var reviews = [];
+
+      function starString(rating) {
+        var full = Math.round(rating);
+        return '★★★★★☆☆☆☆☆'.slice(5 - full, 10 - full);
+      }
+
+      function formatDate(ts) {
+        var d = new Date(ts);
+        return d.toLocaleDateString('th-TH', { day: 'numeric', month: 'short', year: 'numeric' });
+      }
+
+      function renderStarSelect() {
+        starSelect.querySelectorAll('button').forEach(function(btn) {
+          var val = parseInt(btn.getAttribute('data-value'));
+          btn.classList.toggle('filled', val <= selectedRating);
+        });
+      }
+
+      function renderSummary() {
+        var count = reviews.length;
+        var sum = reviews.reduce(function(acc, r) { return acc + r.rating; }, 0);
+        var avg = count ? (sum / count) : 0;
+
+        avgEl.textContent = avg.toFixed(1);
+        avgStarsEl.textContent = starString(avg);
+        countEl.textContent = count + (count === 1 ? ' รีวิว' : ' รีวิว');
+
+        var counts = { 5: 0, 4: 0, 3: 0, 2: 0, 1: 0 };
+        reviews.forEach(function(r) { if (counts[r.rating] !== undefined) counts[r.rating]++; });
+
+        barsEl.innerHTML = '';
+        [5, 4, 3, 2, 1].forEach(function(star) {
+          var pct = count ? Math.round((counts[star] / count) * 100) : 0;
+          var row = document.createElement('div');
+          row.className = 'review-bar-row';
+          row.innerHTML =
+            '<span>' + star + ' ★</span>' +
+            '<div class="review-bar-track"><div class="review-bar-fill" style="width:' + pct + '%"></div></div>' +
+            '<span>' + counts[star] + '</span>';
+          barsEl.appendChild(row);
+        });
+      }
+
+      function renderList() {
+        listEl.innerHTML = '';
+        if (!reviews.length) {
+          listEl.innerHTML = '<div class="review-empty">ยังไม่มีรีวิว เป็นคนแรกที่แบ่งปันความคิดเห็นสิ!</div>';
+          return;
+        }
+        reviews.slice().sort(function(a, b) { return b.ts - a.ts; }).forEach(function(r) {
+          var item = document.createElement('div');
+          item.className = 'review-item';
+          var initial = (r.name || 'ผ').trim().charAt(0).toUpperCase();
+          var canDelete = sessionAddedIds.has(r.id);
+          item.innerHTML =
+            '<div class="review-item-head">' +
+              '<div class="review-item-user">' +
+                '<div class="review-avatar">' + initial + '</div>' +
+                '<div>' +
+                  '<div class="review-item-name">' + (r.name || 'ผู้ใช้งาน') + '</div>' +
+                  '<div class="review-item-date">' + formatDate(r.ts) + '</div>' +
+                '</div>' +
+              '</div>' +
+              '<div class="review-item-stars">' + starString(r.rating) + '</div>' +
+            '</div>' +
+            '<div class="review-item-text"></div>' +
+            (canDelete ? '<button class="btn-delete-review" data-id="' + r.id + '">🗑️ ลบรีวิวของฉัน</button>' : '');
+          item.querySelector('.review-item-text').textContent = r.text;
+          listEl.appendChild(item);
+        });
+      }
+
+      var LOCAL_KEY = 'songbjai-app-reviews';
+
+      function readLocalStorage() {
+        try {
+          var raw = window.localStorage.getItem(LOCAL_KEY);
+          return raw ? JSON.parse(raw) : null;
+        } catch (e) { return null; }
+      }
+
+      function writeLocalStorage(list) {
+        try { window.localStorage.setItem(LOCAL_KEY, JSON.stringify(list)); } catch (e) {}
+      }
+
+      function mergeReviewLists(listA, listB) {
+        var map = {};
+        (listA || []).forEach(function(r) { map[r.id] = r; });
+        (listB || []).forEach(function(r) { map[r.id] = r; });
+        return Object.keys(map).map(function(id) { return map[id]; });
+      }
+
+      // อ่านค่าล่าสุดจาก storage ก่อนบันทึกเสมอ แล้วค่อย "รวม" กับการเปลี่ยนแปลงของเราเอง
+      // เพื่อป้องกันไม่ให้คอมเม้นของคนอื่น (ที่บันทึกเกือบพร้อมกัน) ถูกเขียนทับหายไป
+      function persistReviews(mutate) {
+        if (hasStorage) {
+          window.storage.get(REVIEW_KEY, true).then(function(res) {
+            var latest = (res && res.value) ? JSON.parse(res.value) : [];
+            var merged = mergeReviewLists(latest, reviews);
+            merged = mutate(merged);
+            reviews = merged;
+            window.storage.set(REVIEW_KEY, JSON.stringify(reviews), true).catch(function() {});
+            writeLocalStorage(reviews); // สำรองไว้เผื่อเปิดไฟล์นี้นอกสภาพแวดล้อมที่รองรับ window.storage
+            renderAll();
+          }).catch(function() {
+            reviews = mutate(reviews);
+            window.storage.set(REVIEW_KEY, JSON.stringify(reviews), true).catch(function() {});
+            writeLocalStorage(reviews);
+            renderAll();
+          });
+        } else {
+          reviews = mutate(reviews);
+          writeLocalStorage(reviews);
+          renderAll();
+        }
+      }
+
+      function renderAll() {
+        renderSummary();
+        renderList();
+      }
+
+      starSelect.addEventListener('click', function(event) {
+        var btn = event.target.closest('button');
+        if (!btn) return;
+        selectedRating = parseInt(btn.getAttribute('data-value'));
+        renderStarSelect();
+        errorEl.classList.remove('show');
+      });
+
+      submitBtn.addEventListener('click', function() {
+        var text = (textInput.value || '').trim();
+        if (selectedRating < 1 || !text) {
+          errorEl.classList.add('show');
+          return;
+        }
+        errorEl.classList.remove('show');
+
+        var newReview = {
+          id: 'r-' + Date.now() + '-' + Math.floor(Math.random() * 1000),
+          name: (nameInput.value || '').trim() || 'ผู้ใช้งาน',
+          rating: selectedRating,
+          text: text,
+          ts: Date.now(),
+          dynamic: true
+        };
+
+        sessionAddedIds.add(newReview.id);
+        persistReviews(function(list) {
+          return list.concat([newReview]);
+        });
+
+        nameInput.value = '';
+        textInput.value = '';
+        selectedRating = 0;
+        renderStarSelect();
+      });
+
+      listEl.addEventListener('click', function(event) {
+        var delBtn = event.target.closest('.btn-delete-review');
+        if (!delBtn) return;
+        var id = delBtn.getAttribute('data-id');
+        sessionAddedIds.delete(id);
+        persistReviews(function(list) {
+          return list.filter(function(r) { return r.id !== id; });
+        });
+      });
+
+      // ---------- โหลดรีวิวเริ่มต้น ----------
+      if (!hasStorage) {
+        var local = readLocalStorage();
+        reviews = local && local.length ? local : SEED_REVIEWS.slice();
+        if (!local || !local.length) writeLocalStorage(reviews);
+        renderAll();
+        return;
+      }
+
+      window.storage.get(REVIEW_KEY, true).then(function(res) {
+        reviews = (res && res.value) ? JSON.parse(res.value) : SEED_REVIEWS.slice();
+        if (!res || !res.value) window.storage.set(REVIEW_KEY, JSON.stringify(reviews), true).catch(function() {});
+        writeLocalStorage(reviews);
+        renderAll();
+      }).catch(function() {
+        var local = readLocalStorage();
+        reviews = local && local.length ? local : SEED_REVIEWS.slice();
+        renderAll();
+      });
+    })();
+
+  </script>
+</body>
+</html>
